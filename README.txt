@@ -50,6 +50,13 @@ saffir.html — нэг файлт хувилбар (суулгах боломж�
             ".write": true,
             ".validate": "newData.val() == null || (newData.child('v').val() == 1 && newData.child('n').isString() && newData.child('n').val().length <= 18)"
           }
+        },
+        "h": {
+          ".read": true,
+          "$hid": {
+            ".write": true,
+            ".validate": "newData.val() == null || (newData.child('d').isString() && newData.child('d').val().length < 60000)"
+          }
         }
       }
     }
