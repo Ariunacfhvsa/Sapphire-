@@ -1219,7 +1219,7 @@ function addServices(k){const cy=CFG2[k].cy;if(k=='sunset')forestGate();if(k=='c
   else if(cl=='Montaque'){p=findSpot(occ,112,104,cy);if(p){gothic(p[0],p[1]);item(homeName(cl,mine),'Хааны удмын Montaque овгийн Sorveig шилтгээн.',p[0]-4,p[1],108,98,1);ITEMS[ITEMS.length-1].home=mine}}
   else{p=findSpot(occ,w+10,hh+16,cy);if(p){mnr(p[0],p[1],...CLST[cl]);if(NOBLE.has(cl))luxYard(p[0],p[1]);item(homeName(cl,mine),'Овгийн харш: 15 орчим хүн амьдардаг том гэр.',p[0]-4,p[1],64,48,1);ITEMS[ITEMS.length-1].home=mine}}});
  let p=findSpot(occ,72,50,cy);if(p){tavernB(p[0],p[1]);item('Архины газар','Шар айраг, дарс, архи, виски. Хэт их уувал хордоно.',p[0]-8,p[1],90,46,1)}
- if(k=='mesopatami'){greenhouseB(364,158);item('Хүлэмж','Amethyst эдлэнгийн хажуугийн цэцэг, эмийн ургамлын хүлэмж.',362,166,80,46,1)}
+ if(k=='mesopatami'){const g=CFG2.mesopatami.gh||[364,158];greenhouseB(g[0],g[1]);item('Хүлэмж','Amethyst эдлэнгийн хажуугийн цэцэг, эмийн ургамлын хүлэмж.',g[0]-2,g[1]+8,80,46,1)}
  addServices1(k,occ,cy)}
 /* ---- interiors ---- */
 function prep(s){if(s.k=='stone'||s.k=='gold'||s.k=='cust')return s;const T=s;return{k:'parq',wp1:T.wp[0],wp2:T.wp[1],wpd:shade(T.wp[0],-30),gold:T.wp[2],wn0:T.wain,wnl:shade(T.wain,14),f0:T.fl[0],f1:T.fl[1],f0l:shade(T.fl[0],10),f1l:shade(T.fl[1],10),f0d:shade(T.fl[0],-24),f1d:shade(T.fl[1],-24)}}
@@ -4988,7 +4988,7 @@ function arcRuinsBmp(){const w=86,h=52,cv=document.createElement('canvas');cv.wi
  for(const [x,y,ww,hh] of[[4,14,8,40],[84,18,8,36],[4,50,36,6],[58,50,34,6],[4,14,30,6],[56,18,36,6]]){zF(x,y,ww,hh,'#8a8274');for(let yy=y;yy<y+hh;yy+=3)for(let xx=x+((yy/3)%2)*2;xx<x+ww;xx+=4)zF(xx+.3,yy+.3,3.4,2.4,zPick(['#9a9284','#7a7264','#6a6458']));zF(x,y,ww,1,'#2a2420')}
  zF(40,4,12,30,'#7a7264');zF(40,4,12,2,'#2a2420');zF(42,6,8,4,'#1a1410');for(const [x0,y0,x1,y1] of[[18,30,46,44],[54,26,80,40],[24,42,40,24]]){zL(x0,y0,x1,y1,'#2a1a10',2.4);zL(x0,y0-.6,x1,y1-.6,'#4a3020',.8)}
  for(let i=0;i<26;i++){const x=zR()*96,y=10+zR()*50;zL(x,y,x+zR()*2-1,y-2-zR()*3,zPick(['#5a8a44','#6a9a50','#3e6a30']),.5)}zE(70,40,4,2,'#3a3430');zE(22,36,3,1.6,'#6a5a40')}finally{o=o0}return{cv,w:w*Q,h:h*Q,ox:43*Q,oy:49*Q}}
-function arcRuins(sc){const free=(x,y)=>{for(let j=-50;j<=6;j+=3)for(let i=-46;i<=46;i+=3){const X=x+i,Y=y+j;if(X<4||Y<4||X>=sc.W-4||Y>=sc.H-4||sc.S[Y*sc.W+X])return 0}return!sc.items.some(t=>x+48>t.x-4&&x-48<t.x+t.w+4&&y+6>t.y-4&&y-56<t.y+t.h+4)};let p=null;for(let r=0;r<700&&!p;r+=8)for(let a=0;a<6.28;a+=.3){const x=Math.round(sc.W*.55+Math.cos(a)*r),y=Math.round(sc.H*.55+Math.sin(a)*r*.6);if(free(x,y)){p=[x,y];break}}if(!p)p=sc.k=='mesopatami'?[148,101]:null;if(!p)return;
+function arcRuins(sc){const free=(x,y)=>{for(let j=-50;j<=6;j+=3)for(let i=-46;i<=46;i+=3){const X=x+i,Y=y+j;if(X<4||Y<4||X>=sc.W-4||Y>=sc.H-4||sc.S[Y*sc.W+X])return 0}return!sc.items.some(t=>x+48>t.x-4&&x-48<t.x+t.w+4&&y+6>t.y-4&&y-56<t.y+t.h+4)};let p=null;const big=sc.k=='mesopatami'&&sc.W>900,c0=big?110:sc.W*.55,c1=big?616:sc.H*.55;for(let r=0;r<700&&!p;r+=8)for(let a=0;a<6.28;a+=.3){const x=Math.round(c0+Math.cos(a)*r),y=Math.round(c1+Math.sin(a)*r*.6);if(free(x,y)){p=[x,y];break}}if(!p)p=sc.k=='mesopatami'?[148,101]:null;if(!p)return;
  const B=arcRuinsBmp();sc.props.push({x:p[0],y:p[1],bmp:()=>B});for(let y=p[1]-10;y<p[1]-2;y++)for(let x=p[0]-8;x<p[0]+4;x++)sc.S[y*sc.W+x]=1;
  const it={n:'Charmiell эдлэнгийн балгас',t:'Арван хоёр жилийн өмнө шатсан эдлэнгийн үлдэгдэл.',x:p[0]-40,y:p[1]-6,w:80,h:14,act:'arcspot',spot:'ruins'};sc.items.push(it);try{const d=document.createElement('div');d.className='lb';d._x=p[0];d._y=p[1]+4;d.textContent='🏚 '+it.n;d.style.display='none';(typeof app!='undefined'?app:document.body).appendChild(d);sc.lab.push(d)}catch(e){}}
 ACTS.arcspot=it=>{const t=arcFind('spot:'+it.spot);if(t&&!t.offer)return arcRun(t);const msg={ruins:(arcS('estate')&&arcS('estate').f.verdict&&arcS('estate').f.verdict!='acquit')?'🏗 Charmiell овгийнхон эдлэнгээ дахин босгож эхэлжээ.':'🏚 Шатсан чулуун суурь, хар болсон дам нуруу... Энд юу болсон бол?',archive:'🗄 ШШЯ-ны архив. Хуучин хэргийн хавтаснууд.',trial:'⚖ Гэрчийн индэр. Одоогоор их хурал товлогдоогүй.',crew:'Чулуун хаалга... Цаана нь харанхуй хонгил.'}[it.spot];say2(msg||it.t)};
@@ -6404,7 +6404,7 @@ const GUIDE=[
  ['🏘 Эзэмшил тосгон','Гүн цол авсны дараа Хатан хаан танд тосгон захируулна. 📖 → 🏘: татвар тогтоож, барилга барьж, иргэдийн өргөдлийг шийдвэрлэнэ. Иргэд олшрох тусам Тосгон → Суурин → Хотхон болно.'],
  ['🌍 Улсын үйл явдал','Хааяа хатуу өвөл, үер, өвчин, ган, түймэр, уурхайн нуралт болно. Хотын голд «Тусламжийн сан» гарч, бараа эсвэл мөнгө хандивлавал ★ ба Хатны шагнал авна.'],
  ['⛵ Өөрийн хөлөг','Элинтиагийн боомтоос хөлөг худалдаж авна (12,000–120,000). Саффирын бараа ачаад гадаадад үнэтэй зарна. Замд далайн дээрэмчид таарвал их буугаар тулалдана.'],
- ['🎪 Зугаа','🏛 Месопатамийн Түүхийн музей: Немесисийн хөшөө, Сэйнт Серпент овгийн сүм, Саффирын титмүүд, Aria хатны зүүлт. Морин уралдаан, нум сум, загасчлах тэмцээн, театр, маскарад, од ажиглах, цирк, хөзөр, шатар, баяр наадам, хааны бөмбөг.'],
+ ['🎪 Зугаа','🏛 Месопатамийн Түүхийн музей: Немесисийн хөшөө, Сэйнт Серпент овгийн сүм, Саффирын титмүүд, «Crimson Ivy», Хатан Aria-гийн бэлэглэсэн зүүлт. Морин уралдаан, нум сум, загасчлах тэмцээн, театр, маскарад, од ажиглах, цирк, хөзөр, шатар, баяр наадам, хааны бөмбөг.'],
  ['🌐 Онлайн','ariunacfhvsa.github.io/Sapphire- хаягаар орно. Чат, бэлэг, наймаа, хамтдаа тулалдах, гэрлэх, баг, тэмцээн. 🌐 цонхонд: 🛡 Гильд, 🏪 Тоглогчдын зах, 🏆 Шилдгүүд, 🐉 Долоо хоногийн аварга, ✉ Захидал.'],
  ['📅 Өдөр бүр','📜 эсвэл 📖 → 📅 Өдрийн даалгавар: өдөр бүр 3 жижиг даалгавар, дараалан хийвэл шагнал өснө.'],
  ['🎮 Товчлуур','WASD/сум — алхах · E/Space — ярих, орох · F/J — цохих · Shift/K — гүйх · B — мах шидэх · Z X R Delete — тавилга. Утсан дээр дэлгэцийг дарж чирэхэд жойстик гарна.']];
@@ -6675,6 +6675,7 @@ setInterval(()=>{try{if(!fbOk()||!started)return;lbPush();gPush();if(Date.now()-
 ACT.mlbox=()=>{mailCheck();openLB('c','✉ Захидал бичих бол доорх жагсаалтаас тоглогчийн хажуудах ✉ дээр дарна уу. Ирсэн захидал 📬 захидлын хайрцагт орно.')};
 /* ===== ENGINE 57: the History Museum of Месопатами — eight exhibits of Saffir's crowns, jewels and monuments, each with a picture and its story ===== */
 /* ---------- the art: crowns, a necklace, a church, the statue ---------- */
+function ivyArt(c,x,y,s){c.save();c.translate(x,y);c.scale(s,s);const leaf=(lx,ly,r,a,col)=>{c.save();c.translate(lx,ly);c.rotate(a);c.fillStyle=col;c.beginPath();c.moveTo(0,0);c.bezierCurveTo(-r*.9,-r*.3,-r*.8,-r*1.2,0,-r*1.5);c.bezierCurveTo(r*.8,-r*1.2,r*.9,-r*.3,0,0);c.fill();c.strokeStyle='rgba(255,220,140,.7)';c.lineWidth=.35;c.beginPath();c.moveTo(0,0);c.lineTo(0,-r*1.3);c.stroke();c.restore()};c.strokeStyle='#d4a640';c.lineWidth=.8;c.beginPath();for(let i=0;i<=40;i++){const u=-21+i*1.05,v=-2.2+Math.sin(i*.55)*.9;i?c.lineTo(u,v):c.moveTo(u,v)}c.stroke();for(let i=0;i<11;i++){const u=-20+i*4,v=-2.2+Math.sin(i*2.2)*.9;leaf(u,v+(i%2?.9:-.2),1.6,(i%2?2.7:-.45),i%3?'#a8142c':'#d02a44')}c.restore()}
 function crownArt(c,x,y,s,o){c.save();c.translate(x,y);c.scale(s,s);c.lineJoin='round';c.lineCap='round';
  const lg=(x0,y0,x1,y1,st)=>{const g=c.createLinearGradient(x0,y0,x1,y1);st.forEach(([t,k])=>g.addColorStop(t,k));return g};
  const M=o.metal||['#fff1b0','#e2bf58','#9a7420'],G=lg(-20,0,20,0,[[0,M[2]],[.3,M[1]],[.5,M[0]],[.72,M[1]],[1,M[2]]]),T=o.tall||1,n=o.pts||5;
@@ -6726,10 +6727,10 @@ const MUSE=[
   t:['Селестин дахь <b>Сэйнт Серпент</b> овгийн удмын сүмийн зураг. Хаалган дээрх ороомог могойн сүлд нь овгийн бэлгэдэл бөгөөд мэргэн ухаан, эдгэрэл, үнэнч чанарыг илэрхийлдэг.','<b>Түүх:</b> Сүмийг овгийн анхны тэргүүн гэр бүлийнхээ залбирлын газар болгон барьсан гэж хуучин бичигт тэмдэглэгджээ. Хойч үеийнхэн нь хоёр хонхны цамхаг, өнгөт шилэн сарнай цонх нэмж өргөтгөсөн.','Овгийнхон олон үеэрээ хүүхдээ энд адислуулж, хуримаа хийж, өвөг дээдсээ дурсдаг уламжлалтай.']},
  {k:'heir',n:'👑 Саффирын залгамж титэм',ic:'👑',art:(c,w,h)=>{caseBg(c,w,h,'#1f3a7a');crownArt(c,w/2,h*.78,h/62,{pts:5,style:'fleur',center:'#2a5ac8',cBig:1,bandGems:['#2a5ac8','#e8f0ff'],ptGem:['#2a5ac8'],cap:['#2f5fb0','#1f3a7a'],ermine:1})},
   t:['Саффирын хаан ширээг залгамжлах хүнд зориулсан титэм. Алтан бүслүүрийн голд Саффирын нэрийг бэлгэдсэн том <b>индранил</b> шигтгэжээ.','Цэнхэр хилэн малгай, цагаан үслэг хөвөөтэй. Залгамжлагч насанд хүрэх ёслолоор анх энэ титмийг зүүдэг уламжлалтай.','Хатан хаан Либертиад одоогоор хань, өв залгамжлагч байхгүй тул титэм музейд хадгалагдаж, ирээдүйн эзнээ хүлээж байна.']},
- {k:'ruby',n:'💎 Их гүн Иваны бадмаараг титэм',ic:'👑',art:(c,w,h)=>{caseBg(c,w,h,'#6a1420');crownArt(c,w/2,h*.8,h/60,{pts:7,style:'spike',tip:'#e8203a',center:'#c81e3a',cBig:1,bandGems:['#c81e3a','#ff5a6a'],tall:1.05})},
-  t:['<b>Сансет Вэйлд</b> бүтээж, <b>Их гүн Иван</b> Хатан хаанд илгээсэн бадмаараг титэм.','Сансет Вэйлийн дархчууд Нар жаргах хавцлын гүн уурхайгаас олдсон бадмаарагуудаар урласан. Долоон хурц оргил бүрийн үзүүрт бадмаараг гялалзаж, голд нь хамгийн том чулуу шигтгэгджээ.','Энэ нь Сансет Вэйлийн урлагийн нэр алдрыг нийслэлд хүргэсэн бэлэг болон үлджээ.']},
- {k:'aria',n:'💠 Aria хатны «Либертиа» индранил зүүлт',ic:'📿',art:(c,w,h)=>{caseBg(c,w,h,'#2a2a4a');necklaceArt(c,w/2,h*.42,h/58)},
-  t:['<b>Хатан Aria</b>-гийн эрхэмлэн зүүдэг байсан <b>«Либертиа»</b> хэмээх индранил зүүлт.','Дусал хэлбэрийн том индранилыг жижиг очир алмазаар хүрээлж, мөнгөн гинжинд олон алмаз эгнүүлсэн. Гэрэлд тавихад индранилын гүнд цэнхэр од тодрох мэт гялалздаг.','Саффирын хатдын үеэс үед дамжсан хамгийн нандин гоёлын нэг.']},
+ {k:'ruby',n:'💎 «Crimson Ivy» — Либертиа хатны бадмаараг титэм',ic:'👑',art:(c,w,h)=>{caseBg(c,w,h,'#6a1420');crownArt(c,w/2,h*.8,h/60,{pts:7,style:'spike',tip:'#e8203a',center:'#c81e3a',cBig:1,bandGems:['#c81e3a','#ff5a6a'],tall:1.05});ivyArt(c,w/2,h*.8,h/60)},
+  t:['Хатан хаан <b>Либертиа</b>-гийн <b>«Crimson Ivy»</b> хэмээх бадмаараг титэм.','<b>Сансет Вэйлд</b> бүтээж, <b>Их гүн Иван</b> Хатан хаанд илгээсэн. Сансет Вэйлийн дархчууд Нар жаргах хавцлын гүн уурхайгаас олдсон бадмаарагуудаар урласан.','Долоон хурц оргил бүрийн үзүүрт бадмаараг гялалзаж, голд нь хамгийн том чулуу шигтгэгджээ. Алтан бүслүүрийг нь улаан навчит ороонгын хээ тойрдог.']},
+ {k:'aria',n:'💠 Хатан Aria-гийн бэлэглэсэн индранил зүүлт',ic:'📿',art:(c,w,h)=>{caseBg(c,w,h,'#2a2a4a');necklaceArt(c,w/2,h*.42,h/58)},
+  t:['Өмнөх хаан <b>Чартерис</b>-ийн хатан <b>Aria</b>, одоогийн Хатан хаан <b>Либертиа</b>-д бэлэглэсэн индранил зүүлт.','Дусал хэлбэрийн том индранилыг жижиг очир алмазаар хүрээлж, мөнгөн гинжинд олон алмаз эгнүүлсэн. Гэрэлд тавихад индранилын гүнд цэнхэр од тодрох мэт гялалздаг.','Хатан хаан Либертиагийн хамгийн нандин гоёлын нэг.']},
  {k:'atl',n:'🌊 Атлантис титэм',ic:'👑',art:(c,w,h)=>{caseBg(c,w,h,'#0e4a6a');crownArt(c,w/2,h*.78,h/60,{metal:['#ffffff','#cfd8e4','#7a8aa0'],pts:7,style:'wave',center:'#3ac8d8',cBig:1,bandGems:['#3ac8d8','#8ae8f0'],bandPearl:1,coral:1})},
   t:['<b>Гэгээн Элинтиагийн ойн баяраар</b> тус нутгийн ард түмэн Хатан хаанд өргөсөн титэм.','Мөнгөн бүслүүрт сувд эгнүүлж, далайн давалгаа мэт муруй оргил бүрийн үзүүрт сувд суулгасан. Хоёр талдаа Шүрэн эргийн шүрийг мөчир хэлбэрээр урлаж, голд нь далайн өнгөт аквамарин шигтгэжээ.','Далайн гүнд живсэн домогт хот Атлантисын нэрээр нэрлэгдсэн.']},
  {k:'coron',n:'👑 Титэм залах ёслолын их титэм',ic:'👑',art:(c,w,h)=>{caseBg(c,w,h,'#4a1a5a');crownArt(c,w/2,h*.84,h/80,{pts:5,style:'fleur',arch:1,archPearl:1,orb:1,cap:['#7a2a9a','#3a0e4a'],ermine:1,center:'#2a5ac8',cBig:1,bandGems:['#c81e3a','#1f9a5a','#2a5ac8'],ptGem:['#c81e3a','#1f9a5a','#2a5ac8'],tall:.95})},
@@ -6778,7 +6779,7 @@ function mkMuseum(it,reg){zRs(hs(it.n)+57);const base='in:'+reg+it.n;const FL=[[
  },{in:1,title:it.n,reg,exits:[{x:208,y:290,w:24,h:5}],start:{x:220,y:276},noPack:1,noFinish:1,noNY:1,noEnrich:1});
  addN(sc,186,262,'Музейн эрхлэгч','Теодора',['Саффирын түүхийн музейд тавтай морил!','Үзмэр бүрийн өмнө очиж тайлбарыг нь уншаарай.'],'maid');let n=sc.npcs[sc.npcs.length-1];n.fix=1;n.serv=0;n.muse=1;n.p=Object.assign({},NPCP.maid,{t:'#1f3a7a',b:'#14244a',hat:null,ap:null});
  addN(sc,300,180,'Зочин','Маркус',['Энэ бадмаараг ямар том юм бэ!','Атлантис титэм далай шиг гялалзаж байна.'],'butler');n=sc.npcs[sc.npcs.length-1];n.serv=0;n.p=mkLook('Зочин',0);
- addN(sc,140,190,'Зочин','Елена',['Хатан Aria-гийн зүүлт ямар гоё вэ!','Залгамж титэм эзнээ хүлээж байгаа гэнэ.'],'maid');n=sc.npcs[sc.npcs.length-1];n.serv=0;n.p=mkLook('Зочин',1);
+ addN(sc,140,190,'Зочин','Елена',['Хатан Aria-гийн Либертиа хатанд бэлэглэсэн зүүлт ямар гоё вэ!','Залгамж титэм эзнээ хүлээж байгаа гэнэ.'],'maid');n=sc.npcs[sc.npcs.length-1];n.serv=0;n.p=mkLook('Зочин',1);
  return sc}
 {const _mg=mkGen;mkGen=function(kd2,it,reg,f){if(kd2=='museum'&&!f)return mkMuseum(it,reg);return _mg.apply(this,arguments)}}
 {const _na=npcAct;npcAct=function(n){if(n&&n.muse)return openMuseList();return _na.apply(this,arguments)}}
@@ -6871,7 +6872,7 @@ ACT.gomuse=()=>goPlace('mesopatami','Түүхийн музей','🏛 Түүхи
 /* a signpost in front of the museum */
 {const _mc=mkCity;mkCity=function(k){const sc=_mc.apply(this,arguments);try{if(k=='mesopatami'){const it=sc.items.find(i=>i.n=='Түүхийн музей');if(it&&!(sc.props||[]).some(p=>p.musign)){const x=it.x+it.w+10,y=it.y+it.h+10;sc.props=sc.props||[];sc.props.push({musign:1,x,y,draw(cx,cy){const X=x-cx,Y=y-cy;PX(X-1,Y-22,2,22,'#6a4428');PX(X-14,Y-26,28,11,'#1f3a7a');PX(X-14,Y-26,28,1,'#e8c46a');PX(X-14,Y-16,28,1,'#e8c46a');gx.fillStyle='#ffe9a0';gx.font='bold 4.6px Georgia';gx.textAlign='center';gx.fillText('🏛 МУЗЕЙ',X,Y-19.4)}})}}}catch(e){}return sc}}
 /* tell everyone once */
-setTimeout(()=>{try{if(started&&!ME.musAnn){ME.musAnn=1;if(typeof mail54=='function')mail54('📰 Саффирын сонин','🏛 Месопатамид Түүхийн музей нээгдлээ! Саффирын хаадын титэм, Aria хатны зүүлт, Немесисийн хөшөө, Сэйнт Серпент овгийн сүмийн түүхийг үзээрэй. 📖 → 🧭 Музей хаана байна?');save()}}catch(e){}},6000);
+setTimeout(()=>{try{if(started&&!ME.musAnn){ME.musAnn=1;if(typeof mail54=='function')mail54('📰 Саффирын сонин','🏛 Месопатамид Түүхийн музей нээгдлээ! Саффирын хаадын титэм, «Crimson Ivy», Хатан Aria-гийн бэлэглэсэн зүүлт, Немесисийн хөшөө, Сэйнт Серпент овгийн сүмийн түүхийг үзээрэй. 📖 → 🧭 Музей хаана байна?');save()}}catch(e){}},6000);
 {const _ob=openBook;openBook=function(){_ob.apply(this,arguments);try{const b=document.createElement('p');b.innerHTML='<button data-a="gomuse">🧭 Музей хаана байна?</button>';mod.insertBefore(b,mod.firstChild&&mod.firstChild.nextSibling||null)}catch(e){}}}
 
 /* ---------- 3) furniture chosen for each room in palaces and castles ---------- */
@@ -6921,6 +6922,69 @@ RF.ceremony=(x,y,w,t)=>{const fx=x+4,fy=y+26,fw=w-8,fh=t-30,cx=fx+fw/2;
  /* chandeliers, palms, light */
  obChand(cx-fw*.28,y,fy+26,1.1);obChand(cx+fw*.28,y,fy+26,1.1);for(const px of[fx+10,fx+fw-24])if(clear(px,fy+fh-30,16,30))obPlant(px,fy+fh-6);
  for(const [gx2,gy2,r2] of[[cx,fy+10,60],[cx-fw*.28,fy+40,50],[cx+fw*.28,fy+40,50]])obGlow(gx2,gy2,r2,.1)};
+
+/* ===== ENGINE 60: Mesopatami spread out — bigger city, room between every building ===== */
+const MESO={W:1040,H:680,cy:380,RX:700,v:2};
+let MSLOT=null;
+function cMeso2(){const RX=MESO.RX,CY=MESO.cy;
+ cob(258,0,24,H);dirt(0,CY,W,10);
+ /* river N→S, a wooden bridge where the road crosses */
+ for(let y=40;y<H-66;y++){const rx=RX+Math.round(4*Math.sin(y/9));R(rx-2,y,5,1,'#2f6fb5');R(rx-1,y,2,1,'#5fa0e0');if(y<CY-3||y>CY+12)solid(rx-2,y,5,1)}
+ R(RX-10,CY-4,21,18,'#8a5a30');for(let k=0;k<18;k+=3)R(RX-10,CY-4+k,21,1,'#6b4426');R(RX-11,CY-5,23,2,'#5a3a1e');R(RX-11,CY+13,23,2,'#5a3a1e');
+ /* waterfall cliff + cave (north) */
+ {const x0=RX-78;R(x0,6,130,44,'#6d6a64');R(x0,6,130,3,'#8a8780');for(let i=0;i<130;i+=5)R(x0+i,9+h(i,1)*24,1,6,'#55524c');for(let k=0;k<4;k++)R(x0+70+k*2,10,1,42,k%2?'#cfe8ff':'#8cc4f0');R(x0+68,48,10,3,'#e8f4ff');R(x0+20,24,14,26,'#10131c');box(x0,6,130,44);solid(x0,6,130,48);item('Хүрхрээ','Хадан дээрээс буух хүрхрээ.',x0+66,6,20,46);item('Агуй','Хадан дахь агуй.',x0+16,20,22,30)}
+ /* canyon + glow-beetle valley (north-west) */
+ R(10,6,100,40,'#10131c');for(let i=0;i<100;i+=4)R(10+i,6,4,3+h(i,5)*6,'#6d6a64');box(10,6,100,40);solid(10,6,100,40);item('Хавцал','Гүн хавцал.',10,6,100,40);
+ forest(16,72,76,92,(x,y)=>tree(x,y,4,['#27603a','#378046','#52a05a']));for(let i=0;i<12;i++)SPK.push([20+h(i,9)*66|0,76+h(9,i)*84|0,'#ffe27a']);item('Гэрэлт цохны хөндий','Шөнө гэрэлтэх цохны хөндий.',12,68,84,100);item('Ой','Месопатамийн ой.',12,68,84,100);
+ /* west: estates, garden, theatre, artisans */
+ manor2(150,36,'Montfier',[0,0,0]);manor2(150,140,'Язгууртны харш',[4,3,3]);
+ garden(16,214,80,60);item('Цэцэрлэгт хүрээлэн','Месопатамийн цэцэрлэгт хүрээлэн.',16,214,80,60,1);
+ bld(132,222,64,44,WP,RP);R(160,224,4,1,'#ffe27a');R(161,222,2,5,'#ffe27a');item('STARWISH театр','Месопатамийн STARWISH театр.',129,222,70,44,1);
+ bld(30,306,34,26,WW,RR);bld(80,306,34,26,WW,RO);item('Урлан дэлгүүрүүд','Гар урлал, шавар, шил, шаазан, модон эдлэлийн урлан.',27,306,86,26,1);
+ /* centre north: library, observatory, pond, estates */
+ bld(330,44,60,36,WS,RB);item('Номын сан','Месопатамийн номын сан.',327,44,66,36,1);
+ bld(460,40,52,36,WP,RP);ell(486,38,9,5,'#e8c46a');item('Одон орон судлалын төв','Одон орон судлалын төв.',457,32,58,44,1);
+ lake(574,98,12,6);item('Цөөрөм','Жижиг цөөрөм.',558,88,34,22);
+ manor2(330,144,'Ivan',[5,2,3]);manor2(440,144,'Amethyst',[1,4,4]);
+ /* central market straddling the avenue */
+ cob(186,250,168,80);R(190,256,160,3,'#c86a4a');
+ [[196,268],[216,268],[236,268],[290,268],[310,268],[330,268],[196,302],[216,302],[236,302],[290,302],[310,302],[330,302]].forEach(([x,y],i)=>{R(x,y,14,7,pick(['#c86a4a','#e8c46a','#4fb0b8'],(i%6)/6));R(x,y+7,14,5,'#8a5a30');solid(x,y,14,12)});
+ item('Төв зах','Месопатамийн төв зах.',186,250,168,80,1);
+ bld(420,236,56,40,WS,RB);item('Түүхийн музей','Месопатамийн түүхийн музей.',417,236,62,40,1);
+ tw(RX-34,300,16,40,RK);item('Харуулын цамхаг','Голын гарцыг хамгаалах харуулын цамхаг.',RX-38,290,24,52,1);
+ {const x=RX+12,y=206;bld(x,y,20,18,WW,RR);R(x-8,y+6,8,12,'#8a5a30');item('Усан тээрэм','Голын усаар ажилладаг тээрэм.',x-12,y-4,40,26,1)}
+ /* east bank estates */
+ manor2(800,192,'Язгууртны эдлэн',[1,2,5]);manor2(952,192,'Ren болон бусад язгууртан',[2,1,5]);
+ /* south-west: windmill, fields, orchard */
+ {const x=62,y=420;R(x-4,y,9,16,'#e8dcb8');box(x-4,y,9,16);R(x-1,y+10,3,6,'#3a2412');for(let i=-10;i<=10;i++){R(x+i/1.4|0,y+i/1.4|0,1,1,'#e6e0cf');R(x+i/1.4|0,y-i/1.4|0,1,1,'#e6e0cf')}solid(x-4,y,9,16);item('Салхин тээрэм','Үр тариа нунтаглах салхин тээрэм.',x-12,y-10,24,30)}
+ field(14,452,90,86,['#c9a640','#b58f2e']);item('Тариалан','Гурил, үр тарианы талбай.',14,452,90,86,1);
+ forest(118,456,68,76,(x,y)=>{tree(x,y,3,['#3f8a48','#58a85a','#78c070']);R(x-1,y-9,1,1,'#e85a5a')});item('Жимсний талбай','Жимсний цэцэрлэг.',112,446,80,92,1);
+ /* merchants' street along the avenue, south of the road */
+ for(let k=0;k<3;k++){bld(206,418+k*58,36,28,[WB,WC,WP][k],[RR,RG,RO][k]);bld(300,418+k*58,36,28,[WC,WB,WW][k],[RP,RR,RB][k])}item('Худалдаачдын гудамж','Худалдаачдын өргөн гудамж.',200,412,142,166,1);
+ for(let j=0;j<6;j++)for(let i=0;i<9;i++){R(424+i*8,446+j*10,1,7,'#6b4a2a');R(423+i*8,446+j*10,3,2,'#6a3a8a');R(424+i*8,451+j*10,2,2,'#8a4aaa')}item('Усан үзмийн талбай','Усан үзмийн ногоо.',418,440,80,72,1);
+ item('lot','',428,552,120,88);ITEMS[ITEMS.length-1].lot=1;/* kept clear for the player's own house */
+ forest(600,556,56,52,(x,y)=>tree(x,y,4,['#2c6b3a','#3b8a48','#58a85a']));
+ /* camp + lake at the river mouth (south-east) */
+ [[790,540],[808,562],[784,574]].forEach(([x,y])=>{for(let r=0;r<14;r++)R(x-r/2|0,y-14+r,r+1,1,r<7?'#e8dcb8':'#cbbd94');R(x,y-16,1,3,'#c86a4a');solid(x-6,y-7,13,8)});item('Хуаран','Месопатамийн цэргийн хуаран.',774,520,50,60,1);
+ lake(RX+26,H-40,30,14);item('Нуур','Голын цутгах нуур.',RX-6,H-58,64,34)}
+/* fixed lots for the buildings other modules place by searching */
+function mesoSlots(){const cl=CITYCL.mesopatami.slice().sort((a,b)=>(b==ME.clan)-(a==ME.clan)).filter(c=>c!='Montaque'&&c!='Agriche');
+ const HP={Castiglione:[944,76],Valentine:[790,76]};
+ return{'112x104':[[900,504]],'74x64':cl.map(c=>HP[c]||[870,600]),'72x50':[[800,416]],'60x40':[[918,416]],'26x20':[[352,404]],
+  '52x36':[[384,326],[480,326],[576,326],[770,326],[866,326],[962,326],[560,414]]}}
+{const _fs=findSpot;findSpot=function(occ,w,t,cy){if(MSLOT){const q=MSLOT[w+'x'+t];if(q&&q.length){const p=q.shift();mk2(occ,p[0]-8,p[1]-8,w+16,t+16);return p}}return _fs.apply(this,arguments)}}
+Object.assign(CFG2.mesopatami,{W:MESO.W,H:MESO.H,sx:270,sy:MESO.cy-18,cy:MESO.cy,f:cMeso2,gh:[530,136]});
+/* the east edge stays on the coast (x 4658), so the city grows west and south */
+CWO.mesopatami.x=4658-MESO.W;CWO.mesopatami.y=1600-MESO.cy;
+{const G=PLOTS.find(g=>g.k=='mesopatami');if(G)G.x=CWO.mesopatami.x-36;const S=CSTOP.find(s=>s[0]=='Месопатами');if(S)S[1]=CWO.mesopatami.x-46}
+{const _mc=mkCity;mkCity=function(k){if(k!='mesopatami')return _mc.apply(this,arguments);try{mesoMigrate()}catch(e){}MSLOT=mesoSlots();let sc;try{sc=_mc.apply(this,arguments)}finally{MSLOT=null}if(sc&&sc.items){const i=sc.items.findIndex(t=>t.lot);if(i>=0)sc.items.splice(i,1)}return sc}}
+/* a free lot for the player's own house: south of the vineyard */
+{const _ls=landSpot;landSpot=function(sc){if(sc&&sc.k=='mesopatami'&&sc.W==MESO.W){const [x,y]=[476,612];let ok=1;for(let j=-60;j<=26&&ok;j+=2)for(let i=-46;i<=70;i+=2)if(sc.S[(y+j)*sc.W+x+i]){ok=0;break}if(ok)return[x,y]}return _ls.apply(this,arguments)}}
+/* saves made with the old, smaller Mesopatami: put the player and their land on free ground */
+function mesoMigrate(){if(typeof ME=='undefined'||!ME||ME.mesoV==MESO.v)return;ME.mesoV=MESO.v;
+ if(ME.pos&&ME.pos.k=='mesopatami'){ME.pos.x=270;ME.pos.y=MESO.cy-18}
+ if(ME.land&&ME.land.k=='mesopatami'){delete ME.land.x;delete ME.land.y}}
+{const _pt=posTick;posTick=function(){try{mesoMigrate()}catch(e){}return _pt.apply(this,arguments)}}
 
 </script>
 <script>
