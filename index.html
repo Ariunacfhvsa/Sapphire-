@@ -270,7 +270,7 @@ function mkIn(kd2,it,reg){const owner=it.n.split(' · ')[1],sc=mk('in:'+reg+it.n
 /* scene control */
 function goTo(key,mkf,pos){if(!SCN[key])SCN[key]=mkf();setScene(SCN[key],pos||SCN[key].start)}
 function setScene(sc,pos){if(cur)cur.lab.forEach(d=>d.style.display='none');cur=sc;P.x=pos.x;P.y=pos.y;snow=(sc.snow||(NY&&!sc.in))?Array.from({length:70},()=>({x:Math.random()*400,y:Math.random()*300,s:8+Math.random()*10})):[];bub.style.display='none';lastN=null;dlg.style.display='none';dlgOn=0;fit();$('hudt').textContent=sc.title;$('bMap').style.display=sc.ov&&!sc.world?'none':'';$('bInfo').style.display=sc.ov?'none':''}
-function fit(){if(!cur)return;const cw=app.clientWidth,ch=app.clientHeight;let z=ch/Math.min(cur.H,130);if(cw/z>cur.W)z=Math.max(cw/cur.W,1);z=Math.max(z,1);VW=Math.ceil(cw/z);VH=Math.ceil(ch/z);cvs.width=VW*Q;cvs.height=VH*Q;lc.width=VW;lc.height=VH;gx.setTransform(Q,0,0,Q,0,0);gx.imageSmoothingEnabled=false}
+function fit(){if(!cur)return;const cw=app.clientWidth,ch=app.clientHeight;let z=ch/Math.min(cur.H,typeof camH=='function'?camH(cur):130);if(cw/z>cur.W)z=Math.max(cw/cur.W,1);z=Math.max(z,1);VW=Math.ceil(cw/z);VH=Math.ceil(ch/z);cvs.width=VW*Q;cvs.height=VH*Q;lc.width=VW;lc.height=VH;gx.setTransform(Q,0,0,Q,0,0);gx.imageSmoothingEnabled=false}
 addEventListener('resize',fit);
 const blk=(sc,x,y)=>{x=Math.round(x);y=Math.round(y);return x<3||y<3||x>=sc.W-3||y>=sc.H-1||sc.S[y*sc.W+x]||sc.S[y*sc.W+x-3]||sc.S[y*sc.W+x+3]};
 function exitB(){goTo(ret.k,null,{x:ret.x,y:ret.y})}
@@ -307,7 +307,7 @@ function tick(dt){{const c0=clock;clock=(clock+dt*.1)%24;ME.alc=Math.max(0,(ME.a
  if(sc.snow||(NY&&!sc.in)||(WX.k>=2&&!sc.in)){gx.fillStyle='rgba(255,255,255,.9)';snow.forEach(f=>{f.y+=f.s*dt;f.x+=Math.sin(f.y/9+f.s)*4*dt;if(f.y>VH){f.y=-2;f.x=Math.random()*VW}if(f.x>VW)f.x=0;const z=f.s>14?1:.67;gx.fillRect(f.x,f.y,z,z)})}nyFx(sc,dt);wxDraw(sc,dt);combatDraw(sc,CAMX,CAMY);
  sc.lab.forEach(d=>{const u=(d._x-cx)/VW,v=(d._y-cy)/VH;d.style.display=u<0||u>1||v<0||v>1?'none':'';d.style.left=u*100+'%';d.style.top=v*100+'%'});
  const n=dlgOn?null:((QW.st>0||QB.say)&&sc.npcs.find(z=>z.queen))||sc.npcs.find(n=>Math.hypot(n.x-P.x,n.y-P.y)<22);
- if(n){if(n!==lastN||(n.queen&&QW.st>0&&n.g!==(QW.st==2?'Харуулууд аа!':'Гэртээ харь.'))||(n.queen&&!QW.st&&QB.say&&n.g!==QB.say)){lastN=n;n.g=n.queen&&QB.say&&!QW.st?QB.say:n.queen&&QW.st>0?(QW.st==2?'Харуулууд аа!':'Гэртээ харь.'):n.foe?(n.fl||'⚔'):n.serv?'*бөхийв*':Math.random()<.3?'Сайн уу, '+ME.name+'!':pick(clock>=20||clock<5?['Оройн мэнд!','Шөнө сайхан байна.']:['Сайн уу!','Өдрийн мэнд!','Сайхан өдөр!'],Math.random());bub.textContent=n.g}bub.style.display='block';bub.style.left=(n.x-cx)/VW*100+'%';bub.style.top=n.role&&!n.animal?'calc('+(n.y-19-cy)/VH*100+'% - 17px)':(n.y-18-cy)/VH*100+'%'}else{lastN=null;bub.style.display='none'}
+ if(n){if(n!==lastN||(n.queen&&QW.st>0&&n.g!==(QW.st==2?'Харуулууд аа!':'Гэртээ харь.'))||(n.queen&&!QW.st&&QB.say&&n.g!==QB.say)){lastN=n;n.g=n.queen&&QB.say&&!QW.st?QB.say:n.queen&&QW.st>0?(QW.st==2?'Харуулууд аа!':'Гэртээ харь.'):n.foe?(n.fl||'⚔'):n.serv?'*бөхийв*':Math.random()<.3?'Сайн уу, '+ME.name+'!':pick(clock>=20||clock<5?['Оройн мэнд!','Шөнө сайхан байна.']:['Сайн уу!','Өдрийн мэнд!','Сайхан өдөр!'],Math.random());bub.textContent=n.g}bub.style.display='block';bub.style.left=(n.x-cx)/VW*100+'%';bub.style.top=n.role&&!n.animal?'calc('+(n.y-19*(typeof PSK=='function'?PSK(cur):1)-cy)/VH*100+'% - 17px)':(n.y-18*(typeof PSK=='function'?PSK(cur):1)-cy)/VH*100+'%'}else{lastN=null;bub.style.display='none'}
  let t='';if(sc.ov){const c=OVC.find(c=>Math.hypot(P.x-c[1],P.y-c[2])<30);if(c)t=TIT[c[0]]+' · '+(ovr.CS[IDX[c[0]]].c)+' — ✋ Орох';else{const st=stationNear();if(st)t='🚉 '+st.n+' буудал — ✋ Тээвэр'}}else if(sc.in){const rs=sc.items.find(r=>P.x>=r.x&&P.x<=r.x+r.w&&P.y>=r.y&&P.y<=r.y+r.h);if(rs)t=rs.n;if((sc.stairs||[]).some(nearR))t='Шат — ✋ дарж давхар солино';if(sc.door&&P.y>sc.H-26&&Math.abs(P.x-sc.door)<20)t='Гарах (доош алхана)'}else{const it=sc.items.find(near);if(it)t=it.n+' — '+it.t+(ENT.test(it.n)&&it.e!==0?' ✋ Орох':'')}
  say(n?'':t);$('clk').textContent=(clock>=5&&clock<19?'☀ ':'☾ ')+String(Math.floor(clock)).padStart(2,'0')+':'+String(Math.floor(clock%1*60)).padStart(2,'0')}
 let last=0;function loop(now){const dt=Math.min(.05,(now-last)/1e3||0);last=now;if(started&&cur&&!modalOn){tick(dt);drawMM();drawNL()}requestAnimationFrame(loop)}
@@ -1161,7 +1161,7 @@ NJ['Язгууртан']={k:'fetch',items:['Торго','Үнэртэй ус','�
 function qDef(n){if(!n.qd){const t=NJ[n.role];n.qd={kind:t.k,item:t.items?pk(t.items):null,target:t.target||null,bonus:n.noble?60+Math.floor(Math.random()*41):t.bonus||0,star:t.star||0,say:t.say}}return n.qd}
 function npcTag0(n){let t=(n.clan?n.clan+(n.noble?' ★ ':' · '):'')+(n.role||'');if(n.mar&&NJ[n.role]&&n.nm){const city=cur.reg||cur.k,q=ME.quests.find(q=>q.giver==n.nm&&q.city==city);if(q)t+=qReady(q)?' ✔':' …';else if(qAvail(n))t+=' ❗'}return t}
 function drawNL(){const sc=cur;let k=0;const put=(u,v,t)=>{let d=NL[k];if(!d){d=document.createElement('div');d.className='lb nl';app.appendChild(d);NL[k]=d}k++;if(d._t!==t){d._t=t;d.textContent=t}d.style.display='';d.style.left=u*100+'%';d.style.top=v*100+'%'};
- sc.npcs.forEach(n=>{if(!n.role||n.animal)return;const u=(n.x-CAMX)/VW,v=(n.y-19-CAMY)/VH;if(u<0||u>1||v<0||v>1)return;put(u,v,npcTag(n))});
+ sc.npcs.forEach(n=>{if(!n.role||n.animal)return;const u=(n.x-CAMX)/VW,v=(n.y-19*(typeof PSK=='function'?PSK(cur):1)-CAMY)/VH;if(u<0||u>1||v<0||v>1)return;put(u,v,npcTag(n))});
  (sc.stairs||[]).forEach(s=>{const u=(s.x+s.w/2-CAMX)/VW,v=(s.y-4-CAMY)/VH;if(u<0||u>1||v<0||v>1)return;if(s.lbl)return put(u,v,s.lbl);const cd=+sc.k.slice(-1),td=+s.to.slice(-1);if(isNaN(cd)||isNaN(td))return;put(u,v,(td>cd?'↑ ':'↓ ')+(td+1)+'-р давхар')});
  for(;k<NL.length;k++)NL[k].style.display='none'}
 /* stairs auto-climb + sleep button + minimap with stairs */
@@ -4036,7 +4036,7 @@ typeof window!='undefined'&&window.addEventListener&&window.addEventListener('er
 /* ===== ENGINE 37: horse & pets, home decoration, collections & achievements, crafting ===== */
 /* ---------- horse & pets ---------- */
 const MOUNT={horse:['Морь','Хурдан хээрийн морь',1800],pony:['Цагаан морь','Хааны үүлдрийн цагаан морь',6000]},PETS={dog:['Нохой',400],cat:['Муур',300]};
-const SPDX={m:1};const spdMul=sc=>(ME.riding&&sc&&!sc.in?1.9:1)*SPDX.m;
+const SPDX={m:1};const spdMul=sc=>(ME.riding&&!ME.cart&&sc&&!sc.in?1.9:1)*SPDX.m*(typeof spdX2=='function'?spdX2(sc):1);
 let PET=null;const HBM={};
 function horseBmp(kind,fr){const key=kind+fr;if(HBM[key])return HBM[key];const w=30,h=24,cv=document.createElement('canvas');cv.width=w*Q;cv.height=h*Q;const c=cv.getContext('2d');c.scale(Q,Q);const E2=(x,y,rx,ry,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,6.283);c.fill()};
  const body=kind=='pony'?'#f0ece4':'#8a5230',dk=kind=='pony'?'#c8c0b4':'#5a3218',mane=kind=='pony'?'#e8d8a0':'#2a1a10';E2(15,22,11,2,'rgba(0,0,0,.28)');
@@ -6398,12 +6398,12 @@ const GUIDE=[
  ['💰 Мөнгө олох','• Ажлын самбар: хот бүрт 2 өдрийн ажил (дархан, загасчин, анчин…).<br>• Мэргэжил: 🏥 Эмнэлэг, ⚖ ШШЯ, 🏦 Төв банк, ⛪ Их сүм, ⚓ Далайчдын холбоо — ярилцлагад тэнцээд, ээлжээр ажиллаж дэвшинэ.<br>• Дэлгүүр нээх (20,000), худалдаа, жингийн худалдаачин, уурхай, загас, түүвэр, урлах, шагналт этгээд барих.<br>• Өөрийн хөлөг: гадаадад ачаа зарж, гадаадын бараа авчирна.'],
  ['📚 Түүхүүд','📚 Түүхийн номноос сонгож тоглоно: «Хар тугалганы жил» (Odette), «Алга болсон эдлэн» (Серена), «Дөрвөн хөлөг» (Освин), «Снезинкагийн нүүрс», «Ахмадын захидал». Хотын хүмүүс тусламж хүсэх ба зам дээр аялагчид таарна.'],
  ['👥 Хүмүүс, гэр бүл','Хотын 48 оршин суугчтай мэндэлж, ярьж, бэлэг өгч найзална. Цай уух, цэцэг бэлэглэх замаар үерхэж гэрлэнэ. Хүүхэд төрвөл 👨‍👩‍👧 Гэр бүл цонхноос тоглож, хичээл заан, сургуульд оруулж, мэргэжил сонгуулна. 16 насандаа гэр бүлдээ тусалж, таныг нас барвал өв залгамжлагч тань үргэлжлүүлнэ.'],
- ['⚔ Аялал, тулаан','F/J цохих, Shift/K гүйх, B мах шидэх. Морь, галт тэрэг, хөлгөөр аялна. ⛏ Сансетийн уурхайн доор Гүн талст хонгил, 🏰 Монолитын урд Гүн хавцлын бэхлэлт (8 давхар, оньсоготой хаалга, Хар рыцарь, Мөсөн луу) бий.'],
+ ['⚔ Аялал, тулаан','F/J цохих, Shift/K гүйх, B мах шидэх. Морь, галт тэрэг, хөлгөөр аялна. Газрын зураг дээрх 🐴 зогсоолоос сүйх тэрэг хөлсөлж (30) өөрөө жолоодвол алхахаас 3 дахин хурдан. Онлайн үед найзууд тань (3 хүртэл) тэргэнд тань сууна. ⛏ Сансетийн уурхайн доор Гүн талст хонгил, 🏰 Монолитын урд Гүн хавцлын бэхлэлт (8 давхар, оньсоготой хаалга, Хар рыцарь, Мөсөн луу) бий.'],
  ['🏡 Газар, гэр','🛋 Гэрээ тохижуулна. Хотод 100 м² газар (10,000), хөдөөд том газар (20,000–30,000) авч тариалан, мал, хүлэмж, байшин → харш → эдлэн барина.'],
  ['🏘 Эзэмшил тосгон','Гүн цол авсны дараа Хатан хаан танд тосгон захируулна. 📖 → 🏘: татвар тогтоож, барилга барьж, иргэдийн өргөдлийг шийдвэрлэнэ. Иргэд олшрох тусам Тосгон → Суурин → Хотхон болно.'],
  ['🌍 Улсын үйл явдал','Хааяа хатуу өвөл, үер, өвчин, ган, түймэр, уурхайн нуралт болно. Хотын голд «Тусламжийн сан» гарч, бараа эсвэл мөнгө хандивлавал ★ ба Хатны шагнал авна.'],
  ['⛵ Өөрийн хөлөг','Элинтиагийн боомтоос хөлөг худалдаж авна (12,000–120,000). Саффирын бараа ачаад гадаадад үнэтэй зарна. Замд далайн дээрэмчид таарвал их буугаар тулалдана.'],
- ['🎪 Зугаа','Морин уралдаан, нум сум, загасчлах тэмцээн, театр, маскарад, од ажиглах, цирк, хөзөр, шатар, баяр наадам, хааны бөмбөг.'],
+ ['🎪 Зугаа','🏛 Месопатамийн Түүхийн музей: Немесисийн хөшөө, Сэйнт Серпент овгийн сүм, Саффирын титмүүд, Aria хатны зүүлт. Морин уралдаан, нум сум, загасчлах тэмцээн, театр, маскарад, од ажиглах, цирк, хөзөр, шатар, баяр наадам, хааны бөмбөг.'],
  ['🌐 Онлайн','ariunacfhvsa.github.io/Sapphire- хаягаар орно. Чат, бэлэг, наймаа, хамтдаа тулалдах, гэрлэх, баг, тэмцээн. 🌐 цонхонд: 🛡 Гильд, 🏪 Тоглогчдын зах, 🏆 Шилдгүүд, 🐉 Долоо хоногийн аварга, ✉ Захидал.'],
  ['📅 Өдөр бүр','📜 эсвэл 📖 → 📅 Өдрийн даалгавар: өдөр бүр 3 жижиг даалгавар, дараалан хийвэл шагнал өснө.'],
  ['🎮 Товчлуур','WASD/сум — алхах · E/Space — ярих, орох · F/J — цохих · Shift/K — гүйх · B — мах шидэх · Z X R Delete — тавилга. Утсан дээр дэлгэцийг дарж чирэхэд жойстик гарна.']];
@@ -6672,6 +6672,190 @@ setInterval(()=>{try{if(!started||!cur||!cur.world||!fbOk())return;const W=X56.w
 setInterval(()=>{try{if(!fbOk()||!started)return;lbPush();gPush();if(Date.now()-X56.mlT>60000)mailCheck()}catch(e){}},10000);
 {const _on=openNet;openNet=function(){_on.apply(this,arguments);try{if(!modalOn)return;const b=document.createElement('div');b.className='sgrid';b.innerHTML='<button data-a="guilds">🛡 Гильд</button><button data-a="mk">🏪 Тоглогчдын зах</button><button data-a="lb">🏆 Шилдгүүд</button><button data-a="wb">🐉 Аварга луу</button><button data-a="mlbox">✉ Захидал</button>';mod.insertBefore(b,mod.lastElementChild)}catch(e){}}}
 ACT.mlbox=()=>{mailCheck();openLB('c','✉ Захидал бичих бол доорх жагсаалтаас тоглогчийн хажуудах ✉ дээр дарна уу. Ирсэн захидал 📬 захидлын хайрцагт орно.')};
+/* ===== ENGINE 57: the History Museum of Месопатами — eight exhibits of Saffir's crowns, jewels and monuments, each with a picture and its story ===== */
+/* ---------- the art: crowns, a necklace, a church, the statue ---------- */
+function crownArt(c,x,y,s,o){c.save();c.translate(x,y);c.scale(s,s);c.lineJoin='round';c.lineCap='round';
+ const lg=(x0,y0,x1,y1,st)=>{const g=c.createLinearGradient(x0,y0,x1,y1);st.forEach(([t,k])=>g.addColorStop(t,k));return g};
+ const M=o.metal||['#fff1b0','#e2bf58','#9a7420'],G=lg(-20,0,20,0,[[0,M[2]],[.3,M[1]],[.5,M[0]],[.72,M[1]],[1,M[2]]]),T=o.tall||1,n=o.pts||5;
+ const gem=(gx,gy,rx,ry,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(gx,gy,rx,ry,0,0,6.283);c.fill();c.fillStyle='rgba(255,255,255,.75)';c.beginPath();c.ellipse(gx-rx*.35,gy-ry*.35,rx*.35,ry*.3,0,0,6.283);c.fill();c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=.35;c.beginPath();c.ellipse(gx,gy,rx,ry,0,0,6.283);c.stroke()};
+ const pearl=(px,py,r)=>{c.fillStyle='#f6f2ea';c.beginPath();c.arc(px,py,r,0,6.283);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(px-r*.35,py-r*.35,r*.35,0,6.283);c.fill()};
+ /* velvet cap */
+ if(o.cap){c.fillStyle=lg(0,-30*T,0,-6,[[0,o.cap[0]],[1,o.cap[1]]]);c.beginPath();c.moveTo(-18,-7);c.bezierCurveTo(-18,-30*T,18,-30*T,18,-7);c.closePath();c.fill()}
+ /* arches */
+ if(o.arch){c.strokeStyle=G;c.lineWidth=3;for(const sx of[-1,1]){c.beginPath();c.moveTo(sx*17,-8);c.bezierCurveTo(sx*16,-28*T,sx*4,-33*T,0,-32*T);c.stroke()}c.beginPath();c.moveTo(0,-8);c.lineTo(0,-32*T);c.stroke();if(o.archPearl)for(const sx of[-1,1])for(let t=.15;t<.95;t+=.16){const bx=sx*17*(1-t)*(1-t)*(1-t)+3*sx*16*t*(1-t)*(1-t)+3*sx*4*t*t*(1-t),by=-8*(1-t)**3+3*(-28*T)*t*(1-t)**2+3*(-33*T)*t*t*(1-t)+(-32*T)*t**3;pearl(bx,by,1.1)}}
+ /* points */
+ for(let i=0;i<n;i++){const px=n==1?0:-16+32*i/(n-1),mid=Math.abs(px)<4,hh=(o.style=='spike'?20:o.style=='wave'?13:o.style=='simple'?8:15)*T*(mid?1.15:1);c.fillStyle=G;c.beginPath();
+  if(o.style=='spike'){c.moveTo(px-3.4,-7);c.lineTo(px,-7-hh);c.lineTo(px+3.4,-7);c.closePath();c.fill();gem(px,-7-hh-1.6,1.7,1.7,o.tip||'#c81e3a')}
+  else if(o.style=='wave'){c.moveTo(px-4,-7);c.quadraticCurveTo(px-4,-7-hh,px+1,-7-hh);c.quadraticCurveTo(px-1,-7-hh*.55,px+4,-7);c.closePath();c.fill();pearl(px+1,-8-hh,1.6)}
+  else if(o.style=='simple'){c.moveTo(px-3,-7);c.lineTo(px-1.4,-7-hh);c.lineTo(px+1.4,-7-hh);c.lineTo(px+3,-7);c.closePath();c.fill();c.fillRect(px-.7,-7-hh-4,1.4,4);c.fillRect(px-2,-7-hh-2.8,4,1.4)}
+  else{c.moveTo(px-1.2,-7);c.quadraticCurveTo(px-5,-7-hh*.5,px-3.6,-7-hh*.78);c.quadraticCurveTo(px-1.4,-7-hh*.62,px,-7-hh);c.quadraticCurveTo(px+1.4,-7-hh*.62,px+3.6,-7-hh*.78);c.quadraticCurveTo(px+5,-7-hh*.5,px+1.2,-7);c.closePath();c.fill();if(o.ptGem)gem(px,-7-hh*.45,1.2,1.5,o.ptGem[i%o.ptGem.length])}}
+ /* coral branches */
+ if(o.coral){c.strokeStyle='#e8705a';c.lineWidth=1.1;for(const sx of[-1,1]){c.beginPath();c.moveTo(sx*9,-8);c.lineTo(sx*11,-16*T);c.lineTo(sx*14,-19*T);c.moveTo(sx*11,-16*T);c.lineTo(sx*8,-20*T);c.stroke()}}
+ /* band */
+ c.fillStyle=G;c.beginPath();c.moveTo(-20,-8);c.quadraticCurveTo(0,-10.5,20,-8);c.lineTo(20,0);c.quadraticCurveTo(0,2.5,-20,0);c.closePath();c.fill();c.strokeStyle=M[2];c.lineWidth=.45;c.stroke();c.fillStyle='rgba(255,255,255,.35)';c.fillRect(-19,-7.2,38,.8);
+ const bg=o.bandGems||['#2a5ac8','#c81e3a','#1f9a5a'];for(let i=0;i<7;i++){const gx=-15+i*5;if(i==3)continue;gem(gx,-3.6,1.5,1.9,bg[i%bg.length])}if(o.bandPearl)for(let i=-18;i<=18;i+=3){pearl(i,-.6,.75);pearl(i+1.5,-7.6,.7)}
+ gem(0,-3.8,o.cBig?3.6:2.6,o.cBig?3.4:2.8,o.center||'#2a5ac8');
+ if(o.ermine){c.fillStyle='#f6f4ee';c.beginPath();c.ellipse(0,1.6,21.5,3,0,0,6.283);c.fill();c.fillStyle='#1a1a1a';for(let i=-18;i<=18;i+=6)c.fillRect(i,.8,1,2.2)}
+ if(o.orb){c.fillStyle=G;c.beginPath();c.arc(0,-35*T,3,0,6.283);c.fill();c.fillRect(-.8,-42*T,1.6,6);c.fillRect(-2.6,-40*T,5.2,1.6);gem(0,-35*T,1.2,1.2,o.center||'#2a5ac8')}
+ if(o.old){c.globalCompositeOperation='source-atop';c.fillStyle='rgba(60,40,10,.18)';c.fillRect(-24,-45,48,50);c.globalCompositeOperation='source-over'}
+ c.restore()}
+function necklaceArt(c,x,y,s){c.save();c.translate(x,y);c.scale(s,s);const st=(t)=>[Math.sin(t)*22,-Math.cos(t)*16-6];
+ c.strokeStyle='#c8ccd8';c.lineWidth=.8;c.beginPath();for(let t=-2.4;t<=2.4;t+=.05){const [px,py]=st(t);t==-2.4?c.moveTo(px,py):c.lineTo(px,py)}c.stroke();
+ for(let t=-2.3;t<=2.31;t+=.23){const [px,py]=st(t);c.fillStyle='#f4f8ff';c.beginPath();c.arc(px,py,1.3,0,6.283);c.fill();c.fillStyle='#9ad8ff';c.beginPath();c.arc(px+.3,py+.3,.55,0,6.283);c.fill()}
+ c.fillStyle='#d8dce8';c.beginPath();c.arc(0,10,2,0,6.283);c.fill();
+ const g=c.createRadialGradient(-2,15,1,0,19,9);g.addColorStop(0,'#8ab8ff');g.addColorStop(.45,'#2a5ac8');g.addColorStop(1,'#0e2468');c.fillStyle=g;c.beginPath();c.moveTo(0,11);c.bezierCurveTo(8,17,7,27,0,28);c.bezierCurveTo(-7,27,-8,17,0,11);c.fill();c.strokeStyle='#e8ecf6';c.lineWidth=.9;c.stroke();
+ c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.ellipse(-2.4,17,1.4,2.6,-.4,0,6.283);c.fill();for(let a=0;a<6.28;a+=.7){c.fillStyle='#f4f8ff';c.beginPath();c.arc(Math.sin(a)*8.6,20-Math.cos(a)*9.6,.8,0,6.283);c.fill()}
+ c.restore()}
+function churchArt(c,x,y,s){c.save();c.translate(x,y);c.scale(s,s);const lg=(x0,y0,x1,y1,st)=>{const g=c.createLinearGradient(x0,y0,x1,y1);st.forEach(([t,k])=>g.addColorStop(t,k));return g};
+ const ST=lg(0,-60,0,0,[[0,'#e8e4dc'],[1,'#b8b0a2']]),DK='#8a8274';
+ for(const tx of[-26,26]){c.fillStyle=ST;c.fillRect(tx-7,-46,14,46);c.fillStyle='#3a5a4a';c.beginPath();c.moveTo(tx-8,-46);c.lineTo(tx,-66);c.lineTo(tx+8,-46);c.fill();c.fillStyle='#d8b060';c.fillRect(tx-.4,-72,.8,6);c.fillRect(tx-2,-70,4,.8);for(const wy of[-38,-24]){c.fillStyle='#2a3a6a';c.beginPath();c.moveTo(tx-2.4,wy+6);c.lineTo(tx-2.4,wy);c.quadraticCurveTo(tx,wy-3,tx+2.4,wy);c.lineTo(tx+2.4,wy+6);c.fill()}}
+ c.fillStyle=ST;c.fillRect(-19,-38,38,38);c.fillStyle='#3a5a4a';c.beginPath();c.moveTo(-21,-38);c.lineTo(0,-56);c.lineTo(21,-38);c.fill();
+ const rg=c.createRadialGradient(0,-28,1,0,-28,7);rg.addColorStop(0,'#ffe9a0');rg.addColorStop(.4,'#c84a5a');rg.addColorStop(.7,'#2a5ac8');rg.addColorStop(1,'#1a2a5a');c.fillStyle=rg;c.beginPath();c.arc(0,-28,6.6,0,6.283);c.fill();c.strokeStyle='#d8d0c0';c.lineWidth=.6;for(let a=0;a<6.28;a+=.785){c.beginPath();c.moveTo(0,-28);c.lineTo(Math.cos(a)*6.6,-28+Math.sin(a)*6.6);c.stroke()}
+ c.fillStyle='#3a2414';c.beginPath();c.moveTo(-5,0);c.lineTo(-5,-12);c.quadraticCurveTo(0,-18,5,-12);c.lineTo(5,0);c.fill();c.strokeStyle='#c8a050';c.lineWidth=.5;c.stroke();
+ c.strokeStyle='#2a7a4a';c.lineWidth=1.3;c.beginPath();c.moveTo(-3.5,-17);c.bezierCurveTo(-7,-21,3,-21,0,-17.5);c.bezierCurveTo(-3,-14,6,-14,3.5,-18.5);c.stroke();c.fillStyle='#2a7a4a';c.beginPath();c.arc(3.8,-18.8,.9,0,6.283);c.fill();
+ for(const fx of[-34,34]){const dr=fx<0?-1:1;c.fillStyle='#6a4a2a';c.fillRect(fx,-30,.7,30);c.fillStyle='#2a7a4a';c.beginPath();c.moveTo(fx+.7,-30);c.lineTo(fx+.7+dr*9,-27);c.lineTo(fx+.7,-24);c.fill();c.fillStyle='#d8d0c0';c.beginPath();c.arc(fx+.7+dr*3.6,-27,1,0,6.283);c.fill()}
+ c.fillStyle=lg(0,0,0,6,[[0,'#a8a092'],[1,'#7a7264']]);c.fillRect(-40,0,80,3);c.fillRect(-12,3,24,3);
+ c.restore()}
+function nemArt(c,x,y,s){try{const B=nemBmp();c.save();c.translate(x,y);c.scale(s,s);c.drawImage(B.cv,-B.w/Q*.5,-B.h/Q*.9,B.w/Q,B.h/Q);c.restore()}catch(e){}}
+/* ---------- the eight exhibits ---------- */
+const MUSE=[
+ {k:'nem',n:'⚖ Немесисийн хөшөөний зураг',ic:'🖼',art:(c,w,h)=>{paintBg(c,w,h,['#9ac4f2','#e8dcc0']);nemArt(c,w/2,h*.93,h/80)},
+  t:['Селестины төв талбай дахь платин (цагаан алт)-аар цутгасан Немесисийн хөшөөний зураг. Хөшөөг босгоход <b>5 сая алтан зоос</b> зарцуулжээ.','Бүтээн байгуулалтыг <b>Саффирын 21-р онд</b> Хаан <b>Lukas de Alger Obelia</b> эхлүүлсэн.','Немесис нүдээ боосон, нугалаа ихтэй урт дээлтэй. <b>Зүүн гартаа жин</b> (тэнцвэр, хариу), <b>баруун гартаа илд</b> (шийтгэл) барьдаг. Саффирчууд түүнийг Фемида биш, үйлийн хариу ба тэнцвэрийн дарь эх Немесис гэж нэрлэдэг.']},
+ {k:'church',n:'⛪ Сэйнт Серпент овгийн сүм',ic:'🖼',art:(c,w,h)=>{paintBg(c,w,h,['#f0c890','#8ab0d8']);churchArt(c,w/2,h*.9,h/84)},
+  t:['Селестин дахь <b>Сэйнт Серпент</b> овгийн удмын сүмийн зураг. Хаалган дээрх ороомог могойн сүлд нь овгийн бэлгэдэл бөгөөд мэргэн ухаан, эдгэрэл, үнэнч чанарыг илэрхийлдэг.','<b>Түүх:</b> Сүмийг овгийн анхны тэргүүн гэр бүлийнхээ залбирлын газар болгон барьсан гэж хуучин бичигт тэмдэглэгджээ. Хойч үеийнхэн нь хоёр хонхны цамхаг, өнгөт шилэн сарнай цонх нэмж өргөтгөсөн.','Овгийнхон олон үеэрээ хүүхдээ энд адислуулж, хуримаа хийж, өвөг дээдсээ дурсдаг уламжлалтай.']},
+ {k:'heir',n:'👑 Саффирын залгамж титэм',ic:'👑',art:(c,w,h)=>{caseBg(c,w,h,'#1f3a7a');crownArt(c,w/2,h*.78,h/62,{pts:5,style:'fleur',center:'#2a5ac8',cBig:1,bandGems:['#2a5ac8','#e8f0ff'],ptGem:['#2a5ac8'],cap:['#2f5fb0','#1f3a7a'],ermine:1})},
+  t:['Саффирын хаан ширээг залгамжлах хүнд зориулсан титэм. Алтан бүслүүрийн голд Саффирын нэрийг бэлгэдсэн том <b>индранил</b> шигтгэжээ.','Цэнхэр хилэн малгай, цагаан үслэг хөвөөтэй. Залгамжлагч насанд хүрэх ёслолоор анх энэ титмийг зүүдэг уламжлалтай.','Хатан хаан Либертиад одоогоор хань, өв залгамжлагч байхгүй тул титэм музейд хадгалагдаж, ирээдүйн эзнээ хүлээж байна.']},
+ {k:'ruby',n:'💎 Их гүн Иваны бадмаараг титэм',ic:'👑',art:(c,w,h)=>{caseBg(c,w,h,'#6a1420');crownArt(c,w/2,h*.8,h/60,{pts:7,style:'spike',tip:'#e8203a',center:'#c81e3a',cBig:1,bandGems:['#c81e3a','#ff5a6a'],tall:1.05})},
+  t:['<b>Сансет Вэйлд</b> бүтээж, <b>Их гүн Иван</b> Хатан хаанд илгээсэн бадмаараг титэм.','Сансет Вэйлийн дархчууд Нар жаргах хавцлын гүн уурхайгаас олдсон бадмаарагуудаар урласан. Долоон хурц оргил бүрийн үзүүрт бадмаараг гялалзаж, голд нь хамгийн том чулуу шигтгэгджээ.','Энэ нь Сансет Вэйлийн урлагийн нэр алдрыг нийслэлд хүргэсэн бэлэг болон үлджээ.']},
+ {k:'aria',n:'💠 Aria хатны «Либертиа» индранил зүүлт',ic:'📿',art:(c,w,h)=>{caseBg(c,w,h,'#2a2a4a');necklaceArt(c,w/2,h*.42,h/58)},
+  t:['<b>Хатан Aria</b>-гийн эрхэмлэн зүүдэг байсан <b>«Либертиа»</b> хэмээх индранил зүүлт.','Дусал хэлбэрийн том индранилыг жижиг очир алмазаар хүрээлж, мөнгөн гинжинд олон алмаз эгнүүлсэн. Гэрэлд тавихад индранилын гүнд цэнхэр од тодрох мэт гялалздаг.','Саффирын хатдын үеэс үед дамжсан хамгийн нандин гоёлын нэг.']},
+ {k:'atl',n:'🌊 Атлантис титэм',ic:'👑',art:(c,w,h)=>{caseBg(c,w,h,'#0e4a6a');crownArt(c,w/2,h*.78,h/60,{metal:['#ffffff','#cfd8e4','#7a8aa0'],pts:7,style:'wave',center:'#3ac8d8',cBig:1,bandGems:['#3ac8d8','#8ae8f0'],bandPearl:1,coral:1})},
+  t:['<b>Гэгээн Элинтиагийн ойн баяраар</b> тус нутгийн ард түмэн Хатан хаанд өргөсөн титэм.','Мөнгөн бүслүүрт сувд эгнүүлж, далайн давалгаа мэт муруй оргил бүрийн үзүүрт сувд суулгасан. Хоёр талдаа Шүрэн эргийн шүрийг мөчир хэлбэрээр урлаж, голд нь далайн өнгөт аквамарин шигтгэжээ.','Далайн гүнд живсэн домогт хот Атлантисын нэрээр нэрлэгдсэн.']},
+ {k:'coron',n:'👑 Титэм залах ёслолын их титэм',ic:'👑',art:(c,w,h)=>{caseBg(c,w,h,'#4a1a5a');crownArt(c,w/2,h*.84,h/80,{pts:5,style:'fleur',arch:1,archPearl:1,orb:1,cap:['#7a2a9a','#3a0e4a'],ermine:1,center:'#2a5ac8',cBig:1,bandGems:['#c81e3a','#1f9a5a','#2a5ac8'],ptGem:['#c81e3a','#1f9a5a','#2a5ac8'],tall:.95})},
+  t:['Хатан хаан <b>Либертиа</b> хаан ширээнд суух <b>титэм залах ёслолоор</b> зүүсэн их титэм.','Хоёр нуман алтан хүрээн дээр загалмайтай бөмбөрцөг залж, нил ягаан хилэн малгай, цагаан үслэг хөвөөтэй. Бүслүүрт нь бадмаараг, маргад, индранилыг ээлжлэн шигтгэжээ.','Титэм залах ёслол Селестины Их сүмд болж, Саффирын таван нутгийн төлөөлөгчид оролцсон гэдэг.']},
+ {k:'char',n:'👑 Чартерис хааны ганц титэм',ic:'👑',art:(c,w,h)=>{caseBg(c,w,h,'#3a2a14');crownArt(c,w/2,h*.78,h/58,{metal:['#e8c878','#b08a38','#6a4c14'],pts:4,style:'simple',center:'#1f9a5a',bandGems:['#6a4c14'],old:1})},
+  t:['Өмнөх хаан <b>Чартерис</b>-ийн титэм.','Чартерис хаан бүх хаанчлалынхаа турш зөвхөн энэ ганц титмийг зүүсэн гэдэг. Гоёл багатай, хүнд алтан бүслүүр дээр дөрвөн жижиг загалмай, голд нь ганц маргадтай.','Энгийн, даруу энэ титэм хааны зан чанарын дурсгал болон үлджээ.']}];
+function paintBg(c,w,h,cols){const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,cols[0]);g.addColorStop(1,cols[1]);c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='rgba(255,255,255,.08)';for(let i=0;i<40;i++)c.fillRect((i*53)%w,(i*29)%h,3,1);c.fillStyle='rgba(120,100,70,.25)';c.fillRect(0,h*.86,w,h*.14)}
+function caseBg(c,w,h,col){const g=c.createRadialGradient(w/2,h*.5,4,w/2,h*.5,w*.7);g.addColorStop(0,'#f8f0dc');g.addColorStop(.35,col);g.addColorStop(1,'#0a0810');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(w/2,h*.86,w*.3,h*.05,0,0,6.283);c.fill()}
+/* ---------- the exhibit panel ---------- */
+function openExhibit(i){i=((+i%MUSE.length)+MUSE.length)%MUSE.length;const X=MUSE[i];ME.musSeen=ME.musSeen||{};const first=!ME.musSeen[X.k];ME.musSeen[X.k]=1;let bonus='';if(first&&Object.keys(ME.musSeen).length==MUSE.length){ME.star+=2;bonus='<p>🏛 Та музейн бүх үзмэрийг үзлээ! ★+2</p>';hud()}save();
+ ui('<h2>'+X.n+'</h2><canvas id="mxc" width="480" height="320" style="width:100%;max-width:360px;display:block;margin:0 auto 6px;border:4px solid #c8a050;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.4)"></canvas>'+X.t.map(p=>'<p>'+p+'</p>').join('')+bonus+'<p style="text-align:center"><button data-a="mxgo" data-i="'+(i-1)+'">◀ Өмнөх</button> <span style="opacity:.7">'+(i+1)+'/'+MUSE.length+'</span> <button data-a="mxgo" data-i="'+(i+1)+'">Дараах ▶</button></p><button data-a="close">Хаах</button>');
+ try{const cv=$('mxc');const c=cv&&cv.getContext&&cv.getContext('2d');if(c){c.save();c.scale(2,2);X.art(c,240,160);c.restore()}}catch(e){}}
+ACT.mxgo=d=>openExhibit(d.i);ACTS.muse=it=>openExhibit(it.mx);
+function openMuseList(){const S=ME.musSeen||{};ui('<h2>🏛 Месопатамийн түүхийн музей</h2><p>«Тавтай морил! Саффирын хаадын титэм, эрдэнэс, дурсгалт газруудын түүхийг энд хадгалдаг. Үзмэр бүрийн өмнө очиж ✋ дарвал тайлбарыг нь уншина.»</p>'+MUSE.map((x,i)=>'<div class="rw"><span>'+(S[x.k]?'✅':'⬜')+' '+x.n+'</span><button data-a="mxgo" data-i="'+i+'">Үзэх</button></div>').join('')+'<button data-a="close">Хаах</button>')}
+ACT.muselist=openMuseList;
+/* ---------- the museum hall ---------- */
+function mkMuseum(it,reg){zRs(hs(it.n)+57);const base='in:'+reg+it.n;const FL=[[14,60,412,224],[206,284,28,12]],WL=[[14,14,412,46]];
+ const CASES=[[2,92,136],[3,168,136],[5,272,136],[7,348,136],[4,220,212]];
+ const sc=mk(base+'0',440,300,()=>{obShell(FL,WL);obMarble(14,60,412,224,16);obMarble(206,284,28,12,8);
+  zF(14,14,412,46,OB.C);obCornice(14,14,412);obWains(14,46,412,14,'#2a3a6a');
+  /* red runner from the door to the dais */
+  zF(208,96,24,188,OB.R);zF(208,96,24,.6,OB.G);zF(208.6,96,.6,188,OB.G);zF(231,96,.6,188,OB.G);
+  /* two great paintings on the back wall */
+  const frame=(x,y,w,h,k)=>{zF(x-3,y-3,w+6,h+6,'#a8803a');zF(x-2.2,y-2.2,w+4.4,h+4.4,'#f0d890');zF(x-1.2,y-1.2,w+2.4,h+2.4,'#7a5a1c');o.save();o.beginPath();o.rect(x,y,w,h);o.clip();o.translate(x,y);MUSE[k].art(o,w,h);o.restore();zF(x+w/2-7,y+h+4,14,3,'#d8b060');zF(x+w/2-6,y+h+4.6,12,1.8,'#5a3a10')};
+  frame(44,18,62,36,0);frame(334,18,62,36,1);
+  /* the coronation crown on a dais under a glass dome */
+  for(let i=0;i<3;i++){zF(186-i*6,70+i*5,68+i*12,5,['#8a1e2e','#a8283a','#6a1420'][i]);zF(186-i*6,74+i*5,68+i*12,.8,OB.G)}
+  zF(204,52,32,20,'#f3ead6');zF(202,50,36,3,OB.G);o.save();o.beginPath();o.rect(206,30,28,22);o.clip();o.translate(206,30);MUSE[6].art(o,28,22);o.restore();
+  o.fillStyle='rgba(200,230,255,.18)';o.beginPath();o.moveTo(205,52);o.lineTo(205,36);o.quadraticCurveTo(220,22,235,36);o.lineTo(235,52);o.fill();o.strokeStyle='rgba(255,255,255,.55)';o.lineWidth=.5;o.stroke();zF(209,36,1,14,'rgba(255,255,255,.5)');zS(180,66,80,24);
+  /* display cases */
+  for(const [k,x,y] of CASES){zF(x-13,y-4,26,22,'#5a3a20');zF(x-14,y-6,28,3,'#8a6a3a');zF(x-14,y-6,28,.6,OB.G);zF(x-12,y+12,24,4,'#3a2414');
+   o.save();o.beginPath();o.rect(x-11,y-28,22,22);o.clip();o.translate(x-11,y-28);MUSE[k].art(o,22,22);o.restore();
+   o.fillStyle='rgba(200,230,255,.16)';o.fillRect(x-12,y-30,24,25);o.strokeStyle='rgba(255,255,255,.6)';o.lineWidth=.45;o.strokeRect(x-12,y-30,24,25);zF(x-10,y-29,1,22,'rgba(255,255,255,.55)');zF(x-12,y-31,24,1.4,OB.G);
+   zF(x-5,y+3,10,4,'#d8b060');zF(x-4.4,y+3.5,8.8,3,'#5a3a10');zS(x-14,y-8,28,26);
+   for(const px of[x-19,x+19]){zF(px-.8,y+4,1.6,12,OB.G);zE(px,y+3.6,1.4,1.4,'#f0d890')}o.strokeStyle='#a8283a';o.lineWidth=.9;o.beginPath();o.moveTo(x-19,y+6);o.quadraticCurveTo(x,y+12,x+19,y+6);o.stroke()}
+  /* benches, plants, chandeliers, side banners */
+  obBench(60,240,30);obBench(350,240,30);zS(60,240,30,8);zS(350,240,30,8);obPlant(22,270);obPlant(410,270);obPlant(22,72);obPlant(410,72);
+  for(const bx of[150,290]){zF(bx-5,16,10,26,'#1f3a7a');zF(bx-5,16,10,1.4,OB.G);zP([bx-5,42,bx,46,bx+5,42],'#1f3a7a');zE(bx,26,2.4,2.4,OB.G)}
+  obChand(120,14,70,1.1);obChand(320,14,70,1.1);for(const [x,y,r] of[[120,110,70],[320,110,70],[220,200,80]])obGlow(x,y,r,.08);
+  o.fillStyle=OB.G2;o.font='bold 4.4px Georgia';o.textAlign='center';o.textBaseline='middle';o.fillText('САФФИРЫН ТҮҮХИЙН МУЗЕЙ',220,9.6);
+  obSolidOut(FL);obDoorTrim(206,284,12);
+  item('🖼 '+MUSE[0].n.slice(2),'✋ тайлбар унших',40,56,70,10);ITEMS[ITEMS.length-1].act='muse';ITEMS[ITEMS.length-1].mx=0;
+  item('🖼 '+MUSE[1].n.slice(2),'✋ тайлбар унших',330,56,70,10);ITEMS[ITEMS.length-1].act='muse';ITEMS[ITEMS.length-1].mx=1;
+  item(MUSE[6].n,'✋ тайлбар унших',196,90,48,10);ITEMS[ITEMS.length-1].act='muse';ITEMS[ITEMS.length-1].mx=6;
+  for(const [k,x,y] of CASES){item(MUSE[k].n,'✋ тайлбар унших',x-14,y+16,28,10);ITEMS[ITEMS.length-1].act='muse';ITEMS[ITEMS.length-1].mx=k}
+ },{in:1,title:it.n,reg,exits:[{x:208,y:290,w:24,h:5}],start:{x:220,y:276},noPack:1,noFinish:1,noNY:1,noEnrich:1});
+ addN(sc,186,262,'Музейн эрхлэгч','Теодора',['Саффирын түүхийн музейд тавтай морил!','Үзмэр бүрийн өмнө очиж тайлбарыг нь уншаарай.'],'maid');let n=sc.npcs[sc.npcs.length-1];n.fix=1;n.serv=0;n.muse=1;n.p=Object.assign({},NPCP.maid,{t:'#1f3a7a',b:'#14244a',hat:null,ap:null});
+ addN(sc,300,180,'Зочин','Маркус',['Энэ бадмаараг ямар том юм бэ!','Атлантис титэм далай шиг гялалзаж байна.'],'butler');n=sc.npcs[sc.npcs.length-1];n.serv=0;n.p=mkLook('Зочин',0);
+ addN(sc,140,190,'Зочин','Елена',['Хатан Aria-гийн зүүлт ямар гоё вэ!','Залгамж титэм эзнээ хүлээж байгаа гэнэ.'],'maid');n=sc.npcs[sc.npcs.length-1];n.serv=0;n.p=mkLook('Зочин',1);
+ return sc}
+{const _mg=mkGen;mkGen=function(kd2,it,reg,f){if(kd2=='museum'&&!f)return mkMuseum(it,reg);return _mg.apply(this,arguments)}}
+{const _na=npcAct;npcAct=function(n){if(n&&n.muse)return openMuseList();return _na.apply(this,arguments)}}
+/* ===== ENGINE 58: a roomier Saffir (people drawn smaller outdoors, a wider camera, longer roads) and carriages you hire at marked stops, drive yourself and share with up to three online friends ===== */
+/* ---------- 1) scale: people are a little smaller outdoors, so towns and roads feel wider ---------- */
+function PSK(sc){return(sc&&!sc.in&&!sc.roof54)?0.78:1}
+function camH(sc){return sc&&sc.in?152:178}
+let SPRNOK=0;
+{const _sp=spr;spr=function(c,x,y,p,f){if(p&&p.hide)return;if(p&&p.cart)return cartDraw(c,x,y,p,f);const k=(c===gx&&!SPRNOK)?PSK(cur):1;if(k===1)return _sp.apply(this,arguments);c.save();c.translate(x,y);c.scale(k,k);c.imageSmoothingEnabled=true;try{_sp.call(this,c,0,0,p,f)}finally{c.restore()}}}
+{const _rd=riderDraw;riderDraw=function(sc,cx,cy){const k=PSK(sc);if(k===1||ME.cart)return ME.cart?0:_rd.apply(this,arguments);const px=P.x-cx,py=P.y-cy;gx.save();gx.translate(px,py);gx.scale(k,k);gx.translate(-px,-py);gx.imageSmoothingEnabled=true;SPRNOK=1;let r=0;try{r=_rd.apply(this,arguments)}finally{SPRNOK=0;gx.restore()}return r*k}}
+{const _af=addFoe;addFoe=function(sc,kind,x,y){const f=_af.apply(this,arguments);try{if(f&&f.pr&&!f.pr.ps){const d0=f.pr.draw;f.pr.ps=1;f.pr.draw=function(cx,cy){const k=PSK(cur);if(k===1)return d0.call(this,cx,cy);const X=f.x-cx,Y=f.y-cy;gx.save();gx.translate(X,Y);gx.scale(k,k);gx.translate(-X,-Y);gx.imageSmoothingEnabled=true;try{d0.call(this,cx,cy)}finally{gx.restore()}}}}catch(e){}return f}}
+/* walking: roads between towns take a little longer, carriages are quick */
+function spdX2(sc){if(ME.pass)return 0;if(!sc||sc.in)return 1;if(ME.cart)return sc.world?2.7:1.8;return sc.world?.8:1}
+
+/* ---------- 2) carriage stops ---------- */
+const CSTOP=[['Монолит',2575,696],['Селестин · хойд',2549,1272],['Селестин · өмнөд',2549,1967],['Гэгээн Элинтиа',2543,2438],['Селестин · баруун',2262,1626],['Сансет Вэйл',1118,1625],['Селестин · зүүн',3336,1589],['Месопатами',3872,1618],['Снезинка',1334,776],['Хойд уулзвар',1885,932]];
+const CFARE=30;
+let _cb={};
+function cartBmp(face,fr,pc,coat){const key=face+'|'+fr+'|'+pc+'|'+coat;if(_cb[key])return _cb[key];const w=60,h=40,cv=document.createElement('canvas');cv.width=w*Q;cv.height=h*Q;const c=cv.getContext('2d');c.scale(Q,Q);if(face<0){c.translate(w,0);c.scale(-1,1)}
+ const E=(x,y,rx,ry,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,6.283);c.fill()};const F=(x,y,ww,hh,col)=>{c.fillStyle=col;c.fillRect(x,y,ww,hh)};
+ E(30,37.4,26,2.4,'rgba(0,0,0,.3)');
+ /* horse (front, right) */
+ const lg=fr?[[41,1.5],[44,-1],[51,-1],[54,1.5]]:[[41,-1],[44,1.5],[51,1.5],[54,-1]];lg.forEach(([lx,o2])=>{F(lx-1,26,2,8+o2*.4,'#5a3218');F(lx-1.2,33.4+o2*.4,2.4,1.2,'#2a2a2a')});
+ E(48,23,8.4,4.6,'#8a5230');E(46,21.6,5,1.8,'rgba(255,255,255,.14)');c.fillStyle='#8a5230';c.beginPath();c.moveTo(54,22);c.lineTo(57,14);c.lineTo(59.6,16);c.lineTo(56.4,23);c.fill();E(58.4,15.6,2.4,1.7,'#8a5230');c.fillStyle='#2a1a10';c.beginPath();c.moveTo(53,20);c.lineTo(56.6,12.6);c.lineTo(57.4,14.4);c.lineTo(55,21);c.fill();F(58.6,15,.8,.8,'#111');
+ c.strokeStyle='#6a4a2a';c.lineWidth=.8;c.beginPath();c.moveTo(36,25);c.lineTo(44,23);c.stroke();c.strokeStyle='#c8a050';c.lineWidth=.5;c.beginPath();c.moveTo(25,16);c.quadraticCurveTo(44,14,56,17);c.stroke();
+ /* carriage body */
+ F(6,14,28,15,'#1f3a7a');F(6,14,28,1.4,'#e8c46a');F(6,27.6,28,1.4,'#e8c46a');F(5,10,30,4.4,'#14244a');F(4,9,32,1.6,'#c8a050');F(18.5,9,3,1,'#ffe27a');
+ F(10,16,9,7,'#cfe4f4');F(10.6,16.6,7.8,5.8,'#8ab0d0');for(let i=0;i<Math.min(3,pc||0);i++){E(12.6+i*2.6,20.2,1.1,1.2,['#f0c8a0','#d8a878','#f4d0b0'][i]);E(12.6+i*2.6,23,1.6,1.4,['#a8283a','#3a7a4a','#6a3a8a'][i])}
+ F(22,16,8,10.6,'#14244a');F(22.4,16.4,7.2,9.8,'#2a4a8a');E(26,21,1.2,1.2,'#e8c46a');F(34,18,2,2,'#ffd36b');E(35,19,1.4,1.4,'rgba(255,220,120,.6)');
+ /* coachman box with the driver */
+ F(32,16,7,3,'#5a3a20');E(36,12.2,1.8,2,'#f0c8a0');F(34.2,13.8,3.6,3.6,coat||'#a01418');F(34,9.6,4,1.4,'#2a1a10');
+ /* wheels */
+ for(const [wx,r] of[[11,5.4],[29,5.4]]){E(wx,31,r,r,'#3a2414');E(wx,31,r-1.2,r-1.2,'#c8a060');E(wx,31,r-2,r-2,'#3a2414');c.strokeStyle='#c8a060';c.lineWidth=.6;const a0=fr?.4:0;for(let k=0;k<4;k++){const a=a0+k*Math.PI/4;c.beginPath();c.moveTo(wx+Math.cos(a)*(r-2),31+Math.sin(a)*(r-2));c.lineTo(wx-Math.cos(a)*(r-2),31-Math.sin(a)*(r-2));c.stroke()}E(wx,31,1,1,'#e8c46a')}
+ return _cb[key]={cv,w,h}}
+function cartDraw(c,x,y,p,f){const k=PSK(cur);const face=p.cf||1,B=cartBmp(face,f?1:0,p.cn||0,p.t||'#a01418');c.save();c.imageSmoothingEnabled=true;c.translate(x,y);c.scale(k,k);c.drawImage(B.cv,-B.w/2,-B.h+2,B.w,B.h);c.restore()}
+function stopProp(i){const [n,x,y]=CSTOP[i];return{x,y:y+2,cstop:1,draw(cx,cy){const X=x-cx,Y=y-cy;PX(X-16,Y-20,2,20,'#6a4428');PX(X+12,Y-20,2,20,'#6a4428');PX(X-18,Y-23,34,4,'#7a5030');PX(X-17,Y-22,32,1,'#9a6a40');PX(X-14,Y-14,26,8,'#e8dcc0');PX(X-14,Y-14,26,1,'#fff');gx.fillStyle='#3a2a10';gx.font='4px Georgia';gx.textAlign='center';gx.fillText('🐴 '+n,X-1,Y-8.6);
+  const B=cartBmp(1,0,0,'#5a3a20'),k=.55;gx.save();gx.imageSmoothingEnabled=true;gx.translate(X+28,Y);gx.scale(k,k);gx.drawImage(B.cv,-B.w/2,-B.h+2,B.w,B.h);gx.restore()}}}
+{const _mo=mkOv;mkOv=function(){const sc=_mo.apply(this,arguments);try{CSTOP.forEach(([n,x,y],i)=>{sc.props.push(stopProp(i));sc.items.push({n:'🐴 Сүйх тэрэгний зогсоол · '+n,t:'✋ тэрэг хөлслөх',x:x-20,y:y-24,w:56,h:28,act:'cstop',ci:i,e:0})})}catch(e){}return sc}}
+function openStop(i){const [n]=CSTOP[i];let h='<h2>🐴 Сүйх тэрэгний зогсоол · '+esc(n)+'</h2>';
+ if(ME.pass)h+='<p>Та найзынхаа тэргэнд сууж явна.</p><button data-a="cleave">🚪 Тэрэгнээс буух</button> ';
+ else if(ME.cart)h+='<p>Сүйх тэргээ энд буцааж өгөх үү?</p><button data-a="cend">🐴 Тэргээ өгөх</button> ';
+ else h+='<p>Сүйх тэргийг өөрөө жолоодож, алхахаас 3 дахин хурдан явна. Хотын гудамжаар ч явж болно. Хүрэх газартаа хүрээд хаана ч буугаад болно — тэрэг өөрөө зогсоол руугаа буцна.</p><p>Онлайн үед найзууд тань (3 хүртэл) таны тэргэнд хамт сууж болно: тэд таны дүр дээр дарж «🐴 Тэргэнд суух» гэнэ.</p><p>Бусад зогсоол: '+CSTOP.filter((q,j)=>j!=i).map(q=>q[0]).join(', ')+'</p><button data-a="crent" data-i="'+i+'">🐴 Хөлслөх (💰'+CFARE+')</button> ';
+ ui(h+'<button data-a="close">Хаах</button>')}
+ACTS.cstop=it=>openStop(it.ci);
+ACT.crent=d=>{if(ME.cart||ME.pass)return;if(ME.coins<CFARE)return say2('💰 '+CFARE+' зоос хэрэгтэй');ME.coins-=CFARE;ME.cart={s:+d.i,f:1,P:[]};if(ME.riding){ME.riding=0;ME.cart.rode=1}closeUI();hud();save();cartHud();say2('🐴 Сүйх тэрэг таных! Жолоодоод явцгаая. Буух бол 🐴 товч.')};
+function cartEnd(msg){const C=ME.cart;if(!C)return;(C.P||[]).forEach(q=>{try{mpMsg(q.id,'cend',{})}catch(e){}});if(C.rode)ME.riding=1;ME.cart=null;cartHud();save();try{mpSend(true)}catch(e){}if(msg)say2(msg)}
+ACT.cend=()=>{closeUI();cartEnd('🐴 Тэрэгнээс буулаа. Тэрэг зогсоол руугаа буцлаа.')};
+function cartMenu(){if(ME.pass)return ui('<h2>🐴 Найзынхаа тэргэнд</h2><p>'+esc(ME.pass.nm||'')+' жолоодож байна.</p><button data-a="cleave">🚪 Буух</button> <button data-a="close">Хаах</button>');const C=ME.cart;if(!C)return;ui('<h2>🐴 Миний сүйх тэрэг</h2><p>Зорчигч: '+((C.P||[]).length?(C.P||[]).map(q=>esc(q.nm)).join(', '):'алга')+' ('+((C.P||[]).length)+'/3)</p><p><button data-a="cend">🐴 Тэрэгнээс буух</button> <button data-a="close">Үргэлжлүүлэх</button></p>')}
+ACT.cmenu=cartMenu;
+function cartHud(){try{const b=$('bCart');if(b)b.style.display=(ME.cart||ME.pass)?'':'none'}catch(e){}}
+try{const hb=document.querySelector&&document.querySelector('#hud .b');if(hb){const b=document.createElement('button');b.id='bCart';b.textContent='🐴';b.style.display='none';if(b.setAttribute)b.setAttribute('aria-label','Сүйх тэрэг');b.onclick=()=>{if(!modalOn)cartMenu()};hb.insertBefore(b,hb.firstChild)}}catch(e){}
+/* leave the carriage behind when going indoors */
+{const _ss=setScene;setScene=function(sc,pos){_ss(sc,pos);try{if(ME.cart&&sc&&sc.in)cartEnd('🐴 Тэргээ гадаа өгч, дотогшоо орлоо.');if(ME.pass&&sc&&sc.in){ME.pass=null;cartHud()}cartHud()}catch(e){}}}
+/* the local look: draw a carriage instead of a walker */
+{const _pp=PPAL;PPAL=function(){const L=_pp.apply(this,arguments);try{if(ME.cart&&cur&&!cur.in){if(P.dir==2)ME.cart.f=-1;else if(P.dir==3)ME.cart.f=1;L.cart=1;L.cf=ME.cart.f||1;L.cn=(ME.cart.P||[]).length}if(ME.pass)L.hide=1}catch(e){}return L}}
+
+/* ---------- 3) sharing the carriage online ---------- */
+{const _ms=mpState;mpState=function(){const st=_ms.apply(this,arguments);try{if(ME.cart&&cur&&!cur.in)st.ct=[1+(ME.cart.P||[]).length,ME.cart.f||1];if(ME.pass)st.ps=1}catch(e){}return st}}
+{const _op=openPlayer;openPlayer=function(id){_op.apply(this,arguments);try{const p=MP.peers.get(id);if(!p||!modalOn||!p.st)return;const st=p.st,near=st.sc===(cur&&cur.k)&&Math.hypot((+st.x||0)-P.x,(+st.y||0)-P.y)<80;if(Array.isArray(st.ct)&&!ME.cart&&!ME.pass){const b=document.createElement('p');const full=clampN(st.ct[0],1,4)>=4;b.innerHTML='<button data-a="cride" data-i="'+esc(id)+'"'+(near&&!full?'':' disabled')+'>🐴 Тэргэнд суух'+(full?' (дүүрсэн)':near?'':' (ойртоорой)')+'</button>';mod.insertBefore(b,mod.lastElementChild)}}catch(e){}}}
+ACT.cride=d=>{const p=MP.peers.get(d.i);if(!p||ME.cart||ME.pass)return;mpMsg(p.id,'crq',{});closeUI();say2('🐴 '+pName(p)+'-ээс тэргэнд суух зөвшөөрөл хүсэв...')};
+ACT.cleave=()=>{const R=ME.pass;if(!R)return;try{mpMsg(R.id,'clv',{})}catch(e){}ME.pass=null;closeUI();cartHud();say2('🚪 Тэрэгнээс буулаа');try{mpSend(true)}catch(e){}};
+{const _mh=mpHandle;mpHandle=function(p,type,d,sq){try{
+ if(type=='crq'){const C=ME.cart;if(!C||!cur||cur.in){mpMsg(p.id,'cno',{});return}C.P=(C.P||[]).filter(q=>MP.peers.has(q.id));if(C.P.some(q=>q.id===p.id)){mpMsg(p.id,'cok',{});return}if(C.P.length>=3){mpMsg(p.id,'cno',{});return}C.P.push({id:p.id,nm:pName(p)});mpMsg(p.id,'cok',{});say2('🐴 '+pName(p)+' таны тэргэнд суулаа ('+C.P.length+'/3)');try{mpSend(true)}catch(e){}return}
+ if(type=='cok'){if(ME.cart||ME.pass)return;ME.pass={id:p.id,nm:pName(p)};if(ME.riding){ME.riding=0;ME.pass.rode=1}cartHud();say2('🐴 '+pName(p)+'-ийн тэргэнд суулаа. Буух бол 🐴 товч.');try{mpSend(true)}catch(e){}return}
+ if(type=='cno'){say2('🐴 '+pName(p)+'-ийн тэргэнд суух боломжгүй байна');return}
+ if(type=='clv'){const C=ME.cart;if(C){C.P=(C.P||[]).filter(q=>q.id!==p.id);say2('🚪 '+pName(p)+' тэрэгнээс буулаа')}return}
+ if(type=='cend'){if(ME.pass&&ME.pass.id===p.id){if(ME.pass.rode)ME.riding=1;ME.pass=null;cartHud();say2('🐴 Тэрэг зогслоо — та буулаа')}return}}catch(e){}return _mh.apply(this,arguments)}}
+/* passengers ride along: follow the driver everywhere outdoors */
+function passTick(){const R=ME.pass;if(!R||!started)return;const p=MP.peers.get(R.id);if(!p||!p.st||!Array.isArray(p.st.ct)){if(R.rode)ME.riding=1;ME.pass=null;cartHud();say2('🐴 Тэрэг алга боллоо — та буулаа');return}
+ const st=p.st,k=typeof st.sc=='string'?st.sc:'',x=+st.x||0,y=+st.y||0;
+ if(k!==(cur&&cur.k)){if(k==='ov'&&SCN.ov){setScene(SCN.ov,{x,y})}else if(CFG2[k]){goTo(k,()=>mkCity(k),{x,y})}else{ME.pass=null;cartHud();say2('🐴 Тэрэгнээс буулаа');return}return}
+ if(Math.hypot(x-P.x,y-P.y)>120){P.x=x;P.y=y}else{P.x+=(x-P.x)*.35;P.y+=(y-P.y)*.35}P.dir=clampN(st.d,0,3)}
+setInterval(()=>{try{passTick()}catch(e){}},90);
+/* remote players: carriages and hidden passengers */
+{const _g=gameTick;gameTick=function(sc,dt){const r=_g.apply(this,arguments);try{if(sc&&typeof MP!='undefined')for(const n of sc.npcs){if(!n.rp)continue;const p=MP.peers.get(n.rp);if(!p||!p.st||!n.p)continue;const ct=p.st.ct;if(Array.isArray(ct)){n.p.cart=1;n.p.cn=clampN(ct[0],1,4)-1;n.p.cf=ct[1]<0?-1:1}else n.p.cart=0;n.p.hide=p.st.ps?1:0}}catch(e){}return r}}
+/* ---------- 4) the stops on the maps ---------- */
+{const _dm=drawMM;drawMM=function(){const r=_dm.apply(this,arguments);try{const sc=cur;if(!(sc.world||(sc.wo&&!sc.in))||!SCN.ovmap)return r;const pp=wOvPos(),V=46,x0=Math.max(0,Math.min(320-V,pp[0]-V/2)),y0=Math.max(0,Math.min(200-V,pp[1]-V/2)),kk=100/V;mx2.font='9px sans-serif';mx2.textAlign='center';mx2.textBaseline='middle';CSTOP.forEach(([n,x,y])=>{const X=(x/WSC-x0)*kk,Y=(y/WSC-y0)*kk;if(X<-4||Y<-4||X>104||Y>104)return;mx2.fillStyle='rgba(255,246,214,.9)';mx2.beginPath();mx2.arc(X,Y,4.6,0,6.283);mx2.fill();mx2.fillStyle='#000';mx2.fillText('🐴',X,Y+.5)})}catch(e){}return r}}
+{const _om=openMap;openMap=function(mode){_om.apply(this,arguments);try{if(!(mode=='ov'||cur.world))return;const c=$('fm');const g2=c&&c.getContext&&c.getContext('2d');if(!g2)return;g2.save();g2.font='7px sans-serif';g2.textAlign='center';g2.textBaseline='middle';CSTOP.forEach(([n,x,y])=>{const X=x/WSC,Y=y/WSC;g2.fillStyle='rgba(255,246,214,.92)';g2.beginPath();g2.arc(X,Y,3.6,0,6.283);g2.fill();g2.strokeStyle='#7a5030';g2.lineWidth=.6;g2.stroke();g2.fillStyle='#000';g2.fillText('🐴',X,Y+.3)});g2.restore();const L=$('fml');if(L)L.textContent='🐴 Сүйх тэрэгний зогсоол: '+CSTOP.map(q=>q[0]).join(', ')+' · '+(L.textContent||'')}catch(e){}}}
 
 </script>
 <script>
