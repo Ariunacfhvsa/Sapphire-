@@ -308,7 +308,7 @@ function tick(dt){{const c0=clock;clock=(clock+dt*.1)%24;ME.alc=Math.max(0,(ME.a
  sc.lab.forEach(d=>{const u=(d._x-cx)/VW,v=(d._y-cy)/VH;d.style.display=u<0||u>1||v<0||v>1?'none':'';d.style.left=u*100+'%';d.style.top=v*100+'%'});
  const n=dlgOn?null:((QW.st>0||QB.say)&&sc.npcs.find(z=>z.queen))||sc.npcs.find(n=>Math.hypot(n.x-P.x,n.y-P.y)<22);
  if(n){if(n!==lastN||(n.queen&&QW.st>0&&n.g!==(QW.st==2?'Харуулууд аа!':'Гэртээ харь.'))||(n.queen&&!QW.st&&QB.say&&n.g!==QB.say)){lastN=n;n.g=n.queen&&QB.say&&!QW.st?QB.say:n.queen&&QW.st>0?(QW.st==2?'Харуулууд аа!':'Гэртээ харь.'):n.foe?(n.fl||'⚔'):n.serv?'*бөхийв*':Math.random()<.3?'Сайн уу, '+ME.name+'!':pick(clock>=20||clock<5?['Оройн мэнд!','Шөнө сайхан байна.']:['Сайн уу!','Өдрийн мэнд!','Сайхан өдөр!'],Math.random());bub.textContent=n.g}bub.style.display='block';bub.style.left=(n.x-cx)/VW*100+'%';bub.style.top=n.role&&!n.animal?'calc('+(n.y-19*(typeof PSK=='function'?PSK(cur):1)-cy)/VH*100+'% - 17px)':(n.y-18*(typeof PSK=='function'?PSK(cur):1)-cy)/VH*100+'%'}else{lastN=null;bub.style.display='none'}
- let t='';if(sc.ov){const c=OVC.find(c=>Math.hypot(P.x-c[1],P.y-c[2])<30);if(c)t=TIT[c[0]]+' · '+(ovr.CS[IDX[c[0]]].c)+' — ✋ Орох';else{const st=stationNear();if(st)t='🚉 '+st.n+' буудал — ✋ Тээвэр'}}else if(sc.in){const rs=sc.items.find(r=>P.x>=r.x&&P.x<=r.x+r.w&&P.y>=r.y&&P.y<=r.y+r.h);if(rs)t=rs.n;if((sc.stairs||[]).some(nearR))t='Шат — ✋ дарж давхар солино';if(sc.door&&P.y>sc.H-26&&Math.abs(P.x-sc.door)<20)t='Гарах (доош алхана)'}else{const it=sc.items.find(near);if(it)t=it.n+' — '+it.t+(ENT.test(it.n)&&it.e!==0?' ✋ Орох':'')}
+ let t='';if(sc.ov){const c=OVC.find(c=>Math.hypot(P.x-c[1],P.y-c[2])<30);if(c)t=TIT[c[0]]+' · '+(ovr.CS[IDX[c[0]]].c)+' — ✋ Орох';else{const st=stationNear();if(st)t='🚉 '+st.n+' буудал — ✋ Тээвэр';else{const it2=sc.items.find(i=>i.act&&Math.hypot(Math.max(i.x-P.x,0,P.x-(i.x+i.w)),Math.max(i.y-P.y,0,P.y-(i.y+i.h)))<14);if(it2)t=it2.n+' — '+it2.t}}}else if(sc.in){const rs=sc.items.find(r=>P.x>=r.x&&P.x<=r.x+r.w&&P.y>=r.y&&P.y<=r.y+r.h);if(rs)t=rs.n;if((sc.stairs||[]).some(nearR))t='Шат — ✋ дарж давхар солино';if(sc.door&&P.y>sc.H-26&&Math.abs(P.x-sc.door)<20)t='Гарах (доош алхана)'}else{const it=sc.items.find(near);if(it)t=it.n+' — '+it.t+(ENT.test(it.n)&&it.e!==0?' ✋ Орох':'')}
  say(n?'':t);$('clk').textContent=(clock>=5&&clock<19?'☀ ':'☾ ')+String(Math.floor(clock)).padStart(2,'0')+':'+String(Math.floor(clock%1*60)).padStart(2,'0')}
 let last=0;function loop(now){const dt=Math.min(.05,(now-last)/1e3||0);last=now;if(started&&cur&&!modalOn){tick(dt);drawMM();drawNL()}requestAnimationFrame(loop)}
 function startGame(){started=1;$('start').style.display='none';$('who').textContent=ME.name+' · '+ME.clan;goTo('ov',mkOv);requestAnimationFrame(t=>{last=t;fit()})}
@@ -3060,7 +3060,7 @@ function snapNear(x,y,r,vis){if(HQ<=1)return[x,y];const u=gapUp(x,y,r,40),l=gapS
  wn=function(x,y,c){WINS.push([x-4,y,20,24]);return _wn(x,y,c)};win=(x,y,c)=>{WINS.push([x-4,y-2,26,28]);return _win(x,y,c)};bigwin=function(x,y){WINS.push([x-2,y-2,44,36]);return _bw(x,y)};bigwin2=function(x,y){WINS.push([x-2,y-2,44,44]);return _bw2(x,y)};
  pic=(x,y,w,t)=>{WINS.push([x,y,w,t]);return _pic(x,y,w,t)};fire=(x,y)=>{WINS.push([x-5,y-12,38,38]);return _fire(x,y)};banner2=function(x,y){WINS.push([x,y,16,40]);return _ban(x,y)};mirror2=function(x,y){WINS.push([x,y,20,30]);return _mir(x,y)}}
 /* 3) tidy packing: evenly spaced rows along the walls, one centred group in big rooms */
-function packScene(ex){if(HQ<=1)return;const kind=bKind(CURT),K=PKIT[kind];const st=ex&&ex.start||{x:W/2,y:H-24};
+function packScene(ex){if(HQ<=1)return;const kind=bKind(CURT),K0=PKIT[kind];let K=K0;const st=ex&&ex.start||{x:W/2,y:H-24};
  const targets=[];DOORS.forEach(d=>targets.push([d[0]+d[2]/2,d[1]+d[3]/2]));ITEMS.forEach(t=>targets.push([t.x+t.w/2,t.y+t.h/2]));
  const free=(x,y)=>x>=4&&y>=4&&x<W-4&&y<H-4&&!S[y*W+x]&&!S[y*W+x-3]&&!S[y*W+x+3];
  const reach=()=>{const G=2,gw=(W/G)|0,gh=(H/G)|0,seen=new Uint8Array(gw*gh),q=[];let sx=st.x|0,sy=st.y|0;if(!free(sx,sy)){const f=nearFree({W,H,S},sx,sy);sx=f[0];sy=f[1]}q.push((sy/G|0)*gw+(sx/G|0));seen[q[0]]=1;
@@ -3077,7 +3077,7 @@ function packScene(ex){if(HQ<=1)return;const kind=bKind(CURT),K=PKIT[kind];const
  const putSide=(name,x0,y,dir)=>{const p=PCX[name],sr=p[2];let x=dir<0?x0+20:x0-p[0]-20;const g=gapSide(x,y,sr,50,dir);if(g<0)return 0;x+=dir*g;const edge=dir<0?x+sr[0]:x+sr[0]+sr[2];if(Math.abs(edge-x0)>10)return 0;return tryPut(name,x,y)};
  let RS=[...ROOMS];if(!RS.length){let x0=1e9,y0=1e9,x1=0,y1=0;for(let y=8;y<H-8;y+=4)for(let x=8;x<W-8;x+=4)if(r0([x,y])&&free(x,y)&&!dark(x,y)){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}if(x1>x0+40)RS.push([x0,y0-14,x1-x0,y1-y0+14])}
  let wi=0;
- for(const [rx,ry,rw,rt] of RS){
+ for(const [rx,ry,rw,rt,rty] of RS){K=(rty&&typeof LUXR!='undefined'&&LUXR&&typeof RKIT!='undefined'&&RKIT[rty])||K0;
   /* top wall: pick pieces until the wall is full, then spread them evenly */
   const pick=[];let used=0;for(let k=0;k<K.wall.length*2&&used<rw-24;k++){const nm=K.wall[(wi+k)%K.wall.length],w=PCX[nm][0];if(used+w+(pick.length+1)*6>rw-8)continue;pick.push(nm);used+=w}wi+=pick.length;
   if(pick.length){/* symmetric order: big pieces at the ends, small ones in between */const gap=(rw-used)/(pick.length+1);let x=rx+gap;for(const nm of pick){putTop(nm,x,ry);x+=PCX[nm][0]+gap}}
@@ -3599,8 +3599,8 @@ function drawPlan(P,themeOf,deco){const STY=[PLT[0]].concat(PLT,[STONE,GOLD]),id
  const C=P.C;rug(C.x+14,C.y+C.h/2-9,C.w-28,18,'#7a1a1e','#c8a040');for(let x=C.x+40;x<C.x+C.w-30;x+=96){if(!P.cons.some(c=>Math.abs(c[0]+11-x)<24&&c[1]<C.y)&&!(P.td&&Math.abs(P.td.cx-x)<60))sconce(x,C.y-20)}
  P.rooms.forEach(r=>{const ry=r.isHall?r.y+P.GAP:r.y,rh=r.isHall?r.h-P.GAP:r.h;
   if(r.ty=='stairhall'){stairs(P.st.x,P.st.y);item(r.n,'Давхар хооронд шат.',r.x,r.y,r.w,r.h)}
-  else if(r.isHall){rug(r.x+r.w/2-r.w*.32,ry-P.GAP+16,r.w*.64,rh+P.GAP-34,'#8a1a22','#e8c46a');chand2(r.x+r.w/2-8,ry-P.GAP+4);for(const sx of[r.x+8,r.x+r.w-26]){palm(sx,ry+rh-30)}if(deco)deco(r,ry,rh);item(r.n,'Ордны гол танхим.',r.x,r.y,r.w,r.h);ROOMS.push([r.x+6,ry+4,r.w-12,rh-8])}
-  else{try{(RF[r.ty]||RF.guest)(r.x-4,r.y-26,r.w+8,r.h+30)}catch(e){console.error(e)}if(r.ty=='kitchen'&&PCX.stove)for(const kx of[r.x+r.w-30,r.x+r.w-52]){if(typeof freeRect=='function'&&!freeRect(kx,r.y+2,18,10))continue;PCX.stove[3](kx,r.y-18);for(let j=r.y+2;j<r.y+12;j++)for(let i=kx;i<kx+18;i++)S[j*W+i]=1}item(r.n,r.n,r.x,r.y,r.w,r.h);if(r.ty!='throne'&&r.ty!='chapel')ROOMS.push([r.x+6,r.y+4,r.w-12,r.h-8])}});
+  else if(r.isHall){if(LUXR&&typeof obMarble=='function')obMarble(r.x+2,ry,r.w-4,rh-2,14);rug(r.x+r.w/2-r.w*.32,ry-P.GAP+16,r.w*.64,rh+P.GAP-34,'#8a1a22','#e8c46a');chand2(r.x+r.w/2-8,ry-P.GAP+4);for(const sx of[r.x+8,r.x+r.w-26]){palm(sx,ry+rh-30)}if(deco)deco(r,ry,rh);item(r.n,'Ордны гол танхим.',r.x,r.y,r.w,r.h);ROOMS.push([r.x+6,ry+4,r.w-12,rh-8,'vest'])}
+  else{try{(RF[r.ty]||RF.guest)(r.x-4,r.y-26,r.w+8,r.h+30);if(LUXR&&typeof roomLux=='function')roomLux(r,r.y,r.h)}catch(e){console.error(e)}if(r.ty=='kitchen'&&PCX.stove)for(const kx of[r.x+r.w-30,r.x+r.w-52]){if(typeof freeRect=='function'&&!freeRect(kx,r.y+2,18,10))continue;PCX.stove[3](kx,r.y-18);for(let j=r.y+2;j<r.y+12;j++)for(let i=kx;i<kx+18;i++)S[j*W+i]=1}item(r.n,r.n,r.x,r.y,r.w,r.h);if(r.ty!='throne'&&r.ty!='chapel'&&r.ty!='ceremony')ROOMS.push([r.x+6,r.y+4,r.w-12,r.h-8,r.ty])}});
  if(P.exit){const e=P.exit;Rf(e.x-4,e.y-4,e.w+8,e.h+10,'rgba(0,0,0,.25)');DOORS.push([e.x-14,e.y-30,e.w+28,50])}}
 function planNPCs(sc,P){P.rooms.forEach(r=>{(CASN[r.ty]||[]).forEach(([role,nm,pk,line],k)=>{if(role=='Хатан хаан')return;addN(sc,r.x+r.w/2+(k?24:-10),(r.isHall?r.y+P.GAP:r.y)+Math.min(70,r.h*.6),role,nm,[line],pk)})})}
 /* ---------- clan houses ---------- */
@@ -3620,6 +3620,7 @@ mkEstate=function(it,reg,f){if(KEEPIN.test(it.n))return _mkEstateOld(it,reg,f);c
  sc.stairs=[{x:P.st.x,y:P.st.y,w:38,h:46,px:Q2.st.px,py:Q2.st.py,to:base+(f?0:1),mkf:f?()=>SCN[base+0]||mkEstate(it,reg,0):()=>mkEstate(it,reg,1)}];planNPCs(sc,P);
  if(!f){const k=P.rooms.find(r=>r.ty=='kitchen');const h0=P.rooms.find(r=>r.isHall);if(h0){addN(sc,h0.x+h0.w/2-20,h0.y+P.GAP+30,'Даам','Mira',['Тавтай морилно уу.'],'maid');addN(sc,h0.x+h0.w/2+20,h0.y+P.GAP+30,'Үйлчлэгч','Tomas',['Тавтай морилно уу.'],'butler')}}else{const b=P.rooms[0];addN(sc,b.x+b.w/2,b.y+b.h-24,'Даам','Lena',['Унтлагын өрөөг цэвэрлэж байна.'],'maid')}return sc};
 /* ---------- palaces and castles ---------- */
+let LUXR=0;
 const royalPlan=(it,f,full)=>{const S0=SIDE0.map(r=>({n:r[0],ty:r[1]})),S1=SIDE1.map(r=>({n:r[0],ty:r[1]}));let rooms,opt;
  if(f==0){rooms=S0.concat([{n:'Төр ёслолын танхим',ty:'ceremony',top:1}]);opt={entry:1,stairs:1,hall:{n:'Үүдний танхим',ty:'vest'}}}
  else if(f==1){rooms=S1.concat(full?[{n:'_',ty:'_door',top:1}]:[{n:'Сэнтийн танхим',ty:'throne',top:1}]);opt={stairs:1,hall:{n:'Их танхим',ty:'vest'}}}
@@ -3627,7 +3628,7 @@ const royalPlan=(it,f,full)=>{const S0=SIDE0.map(r=>({n:r[0],ty:r[1]})),S1=SIDE1
  return planFloor(hs(it.n)*19+f*3+(full?101:0),rooms,opt)};
 mkRoyal=function(it,reg,f,full){const base='in:'+reg+it.n,P=royalPlan(it,f,full),t0=hs(it.n)%6,nf=full?3:2;
  const up=f+1<nf?royalPlan(it,f+1,full):null,dn=f>0?royalPlan(it,f-1,full):null,sr=P.rooms.find(r=>r.ty=='stairhall'),s2=up&&dn?{x:sr.x+4,y:sr.y+sr.h-50}:null;
- const sc=mk(base+f,P.W,P.H,()=>{drawPlan(P,r=>(t0+P.rooms.indexOf(r)*2)%6,(r,ry,rh)=>{for(const sx of[r.x+30,r.x+r.w-44])stat(sx,ry+12)});if(P.td)throneDoor(P.td.cx-28,P.td.y-36);if(s2)stairs(s2.x,s2.y)},{in:1,srv:1,title:it.n+' · '+(f+1)+'-р давхар',reg,exits:P.exit?[P.exit]:undefined,start:P.start});
+ LUXR=1;let sc;try{sc=mk(base+f,P.W,P.H,()=>{drawPlan(P,r=>(t0+P.rooms.indexOf(r)*2)%6,(r,ry,rh)=>{for(const sx of[r.x+30,r.x+r.w-44])stat(sx,ry+12)});if(P.td)throneDoor(P.td.cx-28,P.td.y-36);if(s2)stairs(s2.x,s2.y)},{in:1,srv:1,title:it.n+' · '+(f+1)+'-р давхар',reg,exits:P.exit?[P.exit]:undefined,start:P.start})}finally{LUXR=0}
  sc.stairs=[];
  if(dn)sc.stairs.push({x:P.st.x,y:P.st.y,w:38,h:46,px:dn.st.px,py:dn.st.py,to:base+(f-1),mkf:()=>SCN[base+(f-1)]||mkRoyal(it,reg,f-1,full)});
  if(up){const q=s2||P.st;sc.stairs.push({x:q.x,y:q.y,w:38,h:46,px:up.st.px,py:up.st.py,to:base+(f+1),lbl:s2?'↑ '+(f+2)+'-р давхар':undefined,mkf:()=>mkRoyal(it,reg,f+1,full)})}
@@ -6856,6 +6857,70 @@ setInterval(()=>{try{passTick()}catch(e){}},90);
 /* ---------- 4) the stops on the maps ---------- */
 {const _dm=drawMM;drawMM=function(){const r=_dm.apply(this,arguments);try{const sc=cur;if(!(sc.world||(sc.wo&&!sc.in))||!SCN.ovmap)return r;const pp=wOvPos(),V=46,x0=Math.max(0,Math.min(320-V,pp[0]-V/2)),y0=Math.max(0,Math.min(200-V,pp[1]-V/2)),kk=100/V;mx2.font='9px sans-serif';mx2.textAlign='center';mx2.textBaseline='middle';CSTOP.forEach(([n,x,y])=>{const X=(x/WSC-x0)*kk,Y=(y/WSC-y0)*kk;if(X<-4||Y<-4||X>104||Y>104)return;mx2.fillStyle='rgba(255,246,214,.9)';mx2.beginPath();mx2.arc(X,Y,4.6,0,6.283);mx2.fill();mx2.fillStyle='#000';mx2.fillText('🐴',X,Y+.5)})}catch(e){}return r}}
 {const _om=openMap;openMap=function(mode){_om.apply(this,arguments);try{if(!(mode=='ov'||cur.world))return;const c=$('fm');const g2=c&&c.getContext&&c.getContext('2d');if(!g2)return;g2.save();g2.font='7px sans-serif';g2.textAlign='center';g2.textBaseline='middle';CSTOP.forEach(([n,x,y])=>{const X=x/WSC,Y=y/WSC;g2.fillStyle='rgba(255,246,214,.92)';g2.beginPath();g2.arc(X,Y,3.6,0,6.283);g2.fill();g2.strokeStyle='#7a5030';g2.lineWidth=.6;g2.stroke();g2.fillStyle='#000';g2.fillText('🐴',X,Y+.3)});g2.restore();const L=$('fml');if(L)L.textContent='🐴 Сүйх тэрэгний зогсоол: '+CSTOP.map(q=>q[0]).join(', ')+' · '+(L.textContent||'')}catch(e){}}}
+/* ===== ENGINE 59: world-map objects answer the ✋ key, a way to find the museum, the State Ceremony Hall laid out properly, and richer palaces (room-by-room furniture, marble halls, rugs, chandeliers) ===== */
+/* ---------- 1) ✋ on the world map reaches carriage stops, the fortress, the dragon's lair, plot gates ---------- */
+const wNear=t=>Math.hypot(Math.max(t.x-P.x,0,P.x-(t.x+t.w)),Math.max(t.y-P.y,0,P.y-(t.y+t.h)))<14;
+{const _da=doAction;doAction=function(){try{if(started&&!modalOn&&!dlgOn&&cur&&cur.world){const n=cur.npcs.find(n=>Math.hypot(n.x-P.x,n.y-P.y)<20);if(!n){const ac=cur.items.find(t=>t.act&&ACTS[t.act]&&wNear(t));if(ac)return ACTS[ac.act](ac)}}}catch(e){console.error(e)}return _da.apply(this,arguments)}}
+
+/* ---------- 2) finding the museum ---------- */
+function goPlace(city,name,label){ME.goto={city,n:name,lb:label||name,until:Date.now()+600000};closeUI();say2('🧭 '+(label||name)+' — '+(TIT[city]||'')+' хот. Шар сумыг дагаарай.')}
+ACT.gomuse=()=>goPlace('mesopatami','Түүхийн музей','🏛 Түүхийн музей');
+{const _td=trackDraw;trackDraw=function(sc){_td.apply(this,arguments);try{const G=ME.goto;if(!G||!sc||modalOn||sc.in)return;if(Date.now()>G.until){ME.goto=null;return}
+ if(sc.k===G.city){const it=sc.items.find(i=>i.n===G.n);if(!it)return;const tx=it.x+it.w/2,ty=it.y+it.h;if(Math.hypot(tx-P.x,ty-P.y)<30){ME.goto=null;say2('✅ '+G.lb+' энд байна — ✋ дарж орно уу');return}arrow49(tx,ty,'#ffd36b',44);const bob=Math.sin(performance.now()/180)*1.5;gx.fillStyle='#ffd36b';gx.beginPath();gx.moveTo(tx-CAMX-4,it.y-CAMY-6+bob);gx.lineTo(tx-CAMX+4,it.y-CAMY-6+bob);gx.lineTo(tx-CAMX,it.y-CAMY+bob);gx.closePath();gx.fill()}
+ else if((sc.world||sc.wo)&&typeof CWO!='undefined'&&CWO[G.city]){const c=SCN[G.city],o2=CWO[G.city],w=c?c.W:CFG2[G.city].W,h=c?c.H:CFG2[G.city].H;arrow49(o2.x+w/2-(sc.wo?sc.wo.x:0),o2.y+h/2-(sc.wo?sc.wo.y:0),'#ffd36b',44)}}catch(e){}}}
+/* a signpost in front of the museum */
+{const _mc=mkCity;mkCity=function(k){const sc=_mc.apply(this,arguments);try{if(k=='mesopatami'){const it=sc.items.find(i=>i.n=='Түүхийн музей');if(it&&!(sc.props||[]).some(p=>p.musign)){const x=it.x+it.w+10,y=it.y+it.h+10;sc.props=sc.props||[];sc.props.push({musign:1,x,y,draw(cx,cy){const X=x-cx,Y=y-cy;PX(X-1,Y-22,2,22,'#6a4428');PX(X-14,Y-26,28,11,'#1f3a7a');PX(X-14,Y-26,28,1,'#e8c46a');PX(X-14,Y-16,28,1,'#e8c46a');gx.fillStyle='#ffe9a0';gx.font='bold 4.6px Georgia';gx.textAlign='center';gx.fillText('🏛 МУЗЕЙ',X,Y-19.4)}})}}}catch(e){}return sc}}
+/* tell everyone once */
+setTimeout(()=>{try{if(started&&!ME.musAnn){ME.musAnn=1;if(typeof mail54=='function')mail54('📰 Саффирын сонин','🏛 Месопатамид Түүхийн музей нээгдлээ! Саффирын хаадын титэм, Aria хатны зүүлт, Немесисийн хөшөө, Сэйнт Серпент овгийн сүмийн түүхийг үзээрэй. 📖 → 🧭 Музей хаана байна?');save()}}catch(e){}},6000);
+{const _ob=openBook;openBook=function(){_ob.apply(this,arguments);try{const b=document.createElement('p');b.innerHTML='<button data-a="gomuse">🧭 Музей хаана байна?</button>';mod.insertBefore(b,mod.firstChild&&mod.firstChild.nextSibling||null)}catch(e){}}}
+
+/* ---------- 3) furniture chosen for each room in palaces and castles ---------- */
+const RKIT={reception:{wall:['fireivy','portrait','sideb','floralp','portrait','flamp'],floor:['teaset'],fill:['plantB','vaseW','flamp']},
+ chancery:{wall:['bookcase','typew','bookcase','clock','cork','bookcase'],floor:['desk'],fill:['flamp','plantB']},
+ guards:{wall:['weapons','armor','weapons','armor','crates'],floor:['bench'],fill:['armor']},
+ servants:{wall:['wardrobe','sewing','hutch','sideb'],floor:['bench'],fill:['plantB']},
+ council:{wall:['portrait','bookcase','clock','portrait','bust','bookcase'],floor:['teaset'],fill:['bust','flamp']},
+ treasury:{wall:['hutch','coins','display','hutch'],floor:['coins','display'],fill:['armor','candle']},
+ kitchen:{wall:['stove','hutch','potshelf','sacks','kegs'],floor:['produce'],fill:['sacks','fjar']},
+ store:{wall:['crates','sacks','kegs','crates'],floor:['crates'],fill:['sacks']},
+ vest:{wall:['bust','portrait','clock','portrait','bust'],floor:[],fill:['bust','plantB','flamp']},
+ bedroom:{wall:['wardrobe','vanity','floralp','dresser','flamp'],floor:[],fill:['plantB','nightst']},
+ dressing:{wall:['wardrobe','vanity','wardrobe','dresser'],floor:['pouf'],fill:['vaseW']},
+ bath:{wall:['vanity','vaseW','plantB'],floor:[],fill:['plantB']},
+ guest:{wall:['wardrobe','dresser','floralp','portrait','flamp'],floor:['teaset'],fill:['plantB']},
+ library:{wall:['bookcase','bookcase','bkladder','bookcase','bust','bookcase'],floor:['desk','globe'],fill:['flamp','plantB']},
+ study:{wall:['bookcase','clock','typew','portrait','bookcase'],floor:['desk'],fill:['flamp','globe']},
+ gallery:{wall:['portrait','floralp','portrait','bust','portrait','floralp'],floor:['bench'],fill:['bust','plantB']},
+ music:{wall:['piano','gramo','portrait','bookcase','floralp'],floor:['grand'],fill:['flamp','vaseW']},
+ dining:{wall:['hutch','sideb','clock','portrait','sideb'],floor:[],fill:['candle','plantB']},
+ obs:{wall:['bookcase','easel','clock','bookcase'],floor:['globe'],fill:['flamp']},
+ terrace:{wall:['plantB','vaseW','monst','plantB'],floor:['bench'],fill:['plantB','monst']}};
+/* rugs, chandeliers and gilt trim in every royal room */
+function roomLux(r,ry,rh){if(/kitchen|store|servants|guards|bath|stairhall|ceremony|throne|chapel|_door/.test(r.ty||''))return;try{zF(r.x,ry-1.6,r.w,1.2,'#e8c46a');zF(r.x,ry-.4,r.w,.5,'rgba(0,0,0,.25)');
+ if(r.w>90&&rh>70){const rw=Math.min(r.w*.56,124),rh2=Math.min(rh*.46,62),rx=r.x+r.w/2-rw/2,ryy=ry+rh*.44-rh2/2;zF(rx-1.4,ryy-1.4,rw+2.8,rh2+2.8,'#c8a040');zF(rx,ryy,rw,rh2,'#7a1a2a');zF(rx+3,ryy+3,rw-6,rh2-6,'#9a2a36');o.strokeStyle='rgba(232,196,106,.85)';o.lineWidth=.6;o.strokeRect(rx+5,ryy+5,rw-10,rh2-10);zE(r.x+r.w/2,ryy+rh2/2,Math.min(14,rw*.16),Math.min(9,rh2*.2),'#c8a040');zE(r.x+r.w/2,ryy+rh2/2,Math.min(10,rw*.12),Math.min(6,rh2*.14),'#7a1a2a')}
+ if(r.w>80)obChand(r.x+r.w/2,ry-24,ry+5,.85)}catch(e){}}
+/* ---------- 4) the State Ceremony Hall ---------- */
+RF.ceremony=(x,y,w,t)=>{const fx=x+4,fy=y+26,fw=w-8,fh=t-30,cx=fx+fw/2;
+ const clear=(ax,ay,aw,ah)=>!DOORS.some(d=>ax<d[0]+d[2]+4&&ax+aw>d[0]-4&&ay<d[1]+d[3]+4&&ay+ah>d[1]-4);
+ obMarble(fx,fy,fw,fh,14);
+ /* walls: cream panels, gilt pilasters, red wainscot, tall windows, the Saffir standard */
+ zF(fx,y+2,fw,24,'#f3ead6');for(let px=fx+6;px<fx+fw-4;px+=30){zF(px,y+4,2,20,'#e0c88a');zF(px+.5,y+4,.6,20,'#fff4d0')}obCornice(fx,y+1,fw);zF(fx,fy-6,fw,6,'#7a1a22');zF(fx,fy-6,fw,.8,'#e8c46a');zF(fx,fy-.8,fw,.8,'#b08a2a');
+ for(const wx of[fx+18,fx+52,fx+fw-62,fx+fw-28])if(Math.abs(wx+5-cx)>44)obWindow(wx,y+5,10,15);
+ zF(cx-15,y+3,30,21,'#c8a050');zF(cx-13.6,y+4,27.2,19,'#1c3a7a');zP([cx-13.6,y+23,cx,y+27,cx+13.6,y+23],'#1c3a7a');zP([cx-13.6,y+23,cx,y+27,cx+13.6,y+23,cx+13.6,y+24,cx,y+28.2,cx-13.6,y+24],'#c8a050');
+ zP([cx-7,y+8,cx-5,y+5.6,cx-3,y+8,cx,y+5,cx+3,y+8,cx+5,y+5.6,cx+7,y+8,cx+7,y+10,cx-7,y+10],'#e8c46a');zP([cx,y+11.5,cx+4,y+15,cx,y+20.5,cx-4,y+15],'#4a80e0');zP([cx,y+11.5,cx+4,y+15,cx,y+15],'#8ab8ff');
+ /* the dais and the ceremonial chair */
+ for(let k=0;k<3;k++){const dw=96-k*18,dy=fy+k*0,dh=24-k*6;zF(cx-dw/2,dy,dw,dh,['#8a1e2e','#a8283a','#c8303e'][k]);zF(cx-dw/2,dy+dh-1.2,dw,1.2,'#e8c46a');zF(cx-dw/2,dy+dh,dw,.8,'rgba(60,20,10,.35)')}
+ const ty=fy+1;o.fillStyle=zG(cx-8,0,cx+8,0,[[0,'#6a4a10'],[.35,'#fff2b0'],[.6,'#e8c46a'],[1,'#6a4a10']]);o.beginPath();o.moveTo(cx-7,ty+14);o.lineTo(cx-7,ty+1);o.quadraticCurveTo(cx-7,ty-5,cx-2,ty-6);o.lineTo(cx,ty-10);o.lineTo(cx+2,ty-6);o.quadraticCurveTo(cx+7,ty-5,cx+7,ty+1);o.lineTo(cx+7,ty+14);o.fill();zP([cx-5,ty+8,cx-5,ty,cx,ty-4,cx+5,ty,cx+5,ty+8],'#1f3a7a');zF(cx-6.4,ty+7,12.8,4,'#2f5fb0');zF(cx-6.4,ty+11,12.8,2,'#b08a2a');zS(cx-8,fy,16,16);
+ for(const s of[-1,1]){const lx=cx+s*36,ly=fy+5;zF(lx-.8,ly-10,1.6,14,'#c8a050');zF(lx-4,ly-10,8,1.2,'#e8c46a');for(const dx of[-3.4,0,3.4]){zF(lx+dx-.5,ly-13.4,1,3.4,'#f4f0e4');zE(lx+dx,ly-14.4,.8,1.2,'#ffcc5a')}zE(lx,ly+4,3,1.2,'#a8803a');zS(lx-3,ly,6,5)}
+ /* the red runner down the middle */
+ zF(cx-12,fy+24,24,fh-24,zG(cx-12,0,cx+12,0,[[0,'#6a0810'],[.2,'#a0141e'],[.5,'#c8202a'],[.8,'#a0141e'],[1,'#6a0810']]));zF(cx-10.4,fy+24,.7,fh-24,'#e8c46a');zF(cx+9.7,fy+24,.7,fh-24,'#e8c46a');for(let yy=fy+30;yy<fy+fh-4;yy+=12)zP([cx,yy,cx+3,yy+3,cx,yy+6,cx-3,yy+3],'#e8c46a');
+ /* two rows of marble columns along the runner */
+ for(const s of[-1,1])for(let yy=fy+44;yy<fy+fh-14;yy+=44){const px=cx+s*40;if(!clear(px-6,yy-30,12,34))continue;zF(px-5,yy-2,10,4,'#d8d0c0');zF(px-5,yy-2,10,.6,'#f4ecd8');zF(px-3.2,yy-28,6.4,26,zG(px-3.2,0,px+3.2,0,[[0,'#c8c0b0'],[.4,'#fbf7ee'],[1,'#b8b0a0']]));for(let k=-2;k<=2;k++)zF(px+k*1.2-.2,yy-27,.4,24,'rgba(150,140,120,.35)');zF(px-4.6,yy-31,9.2,3.4,'#e8c46a');zF(px-4.6,yy-31,9.2,.6,'#fff2b0');zS(px-5,yy-3,10,5)}
+ /* rows of gilded guest chairs facing the dais */
+ for(const s of[-1,1]){const x0=s<0?fx+14:cx+52,x1=s<0?cx-52:fx+fw-14;for(let yy=fy+52;yy<fy+fh-34;yy+=20){if(!clear(x0,yy-6,x1-x0,14))continue;for(let xx=x0;xx+8<=x1;xx+=12){zF(xx,yy-5,8,2.4,'#c8a050');zF(xx+.6,yy-4.6,6.8,1.4,'#e8c46a');zF(xx,yy-2.6,8,5,'#a0141e');zF(xx,yy+2.4,8,1,'#b08a2a');zF(xx+.6,yy+3.4,1,2.2,'#8a6a2a');zF(xx+6.4,yy+3.4,1,2.2,'#8a6a2a')}zS(x0,yy-5,x1-x0,10)}}
+ /* chandeliers, palms, light */
+ obChand(cx-fw*.28,y,fy+26,1.1);obChand(cx+fw*.28,y,fy+26,1.1);for(const px of[fx+10,fx+fw-24])if(clear(px,fy+fh-30,16,30))obPlant(px,fy+fh-6);
+ for(const [gx2,gy2,r2] of[[cx,fy+10,60],[cx-fw*.28,fy+40,50],[cx+fw*.28,fy+40,50]])obGlow(gx2,gy2,r2,.1)};
 
 </script>
 <script>
