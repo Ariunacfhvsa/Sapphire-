@@ -84,13 +84,14 @@ const h=(x,y)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor
 const vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);return(h(xi,yi)*(1-u)+h(xi+1,yi)*u)*(1-v)+(h(xi,yi+1)*(1-u)+h(xi+1,yi+1)*u)*v};
 const R=(x,y,w,t,c)=>{o.fillStyle=c;o.fillRect(x|0,y|0,w|0,t|0)};
 const solid=(x,y,w,t)=>{for(let j=y;j<y+t;j++)for(let i=x;i<x+w;i++)if(i>=0&&j>=0&&i<W&&j<H)S[j*W+i]=1};
-const ell=(cx,cy,rx,ry,c)=>{o.fillStyle=c;for(let j=-ry;j<=ry;j++)for(let i=-rx;i<=rx;i++)if((i/rx)**2+(j/ry)**2<=1)o.fillRect(cx+i,cy+j,1,1)};
+const ell=(cx,cy,rx,ry,c)=>{o.fillStyle=c;for(let j=-ry;j<=ry;j++){let a=null;for(let i=-rx;i<=0;i++)if((i/rx)**2+(j/ry)**2<=1){a=i;break}if(a!==null)o.fillRect(cx+a,cy+j,1-2*a,1)}};
 const pick=(a,n)=>a[Math.min(a.length-1,Math.floor(n*a.length))];
 const box=(x,y,w,t)=>{R(x,y,w,1,'#10131c');R(x,y+t-1,w,1,'#10131c');R(x,y,1,t,'#10131c');R(x+w-1,y,1,t,'#10131c')};
 const WS=['#d9dfec','#cfd6e6','#9aa4bd'],WD=['#8a90a0','#6f7586','#4d5262'],WW=['#c9a77a','#b58f5e','#8a6a3e'],WC=['#f2e8c8','#e0d4a8','#b5a876'],WI=['#e8fbff','#bfeaf6','#86c4d8'],WB=['#d4b088','#b8946a','#86693f'],WP=['#f6f6fa','#e3e6ee','#b4bacb'];
 const RB=['#5a8be0','#2f6fd0','#1f4a9a'],RR=['#c86a4a','#a84c34','#7a3424'],RG=['#4fb0b8','#388e98','#26666e'],RP=['#a06ac8','#7e4aa8','#5a3282'],RO=['#d98a4a','#b86a2c','#8a4a1a'],RK=['#6a6f80','#4d5262','#363a48'],RI=['#bff4ff','#7fd4ec','#4aa4c0'],RY=['#e8c46a','#c9a23e','#8f7424'];
-const cob=(x,y,w,t)=>{for(let j=y;j<y+t;j++)for(let i=x;i<x+w;i++){const m=i%5==0||(j+((i/5|0)%2)*2)%4==0;R(i,j,1,1,m?'#8d8a84':pick(['#b9b5a8','#c6c2b4','#aeaa9c'],h(i,j)))}};
-const dirt=(x,y,w,t)=>{for(let j=y;j<y+t;j++)for(let i=x;i<x+w;i++)R(i,j,1,1,pick(['#a8864f','#b5925a','#9a7a45'],h(i,j)))};
+const _pxFill=(x,y,w,t,fn)=>{x|=0;y|=0;w|=0;t|=0;const x0=Math.max(0,x),y0=Math.max(0,y),x1=Math.min(W,x+w),y1=Math.min(H,y+t);if(x1<=x0||y1<=y0)return;const cw=x1-x0,ch=y1-y0,cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const g=cv.getContext('2d'),im=g.createImageData(cw,ch),d=im.data;for(let j=y0;j<y1;j++)for(let i=x0;i<x1;i++){const c=fn(i,j),k=((j-y0)*cw+i-x0)*4;d[k]=c[0];d[k+1]=c[1];d[k+2]=c[2];d[k+3]=255}g.putImageData(im,0,0);o.drawImage(cv,x0,y0)};const _COB=[[185,181,168],[198,194,180],[174,170,156]],_COBM=[141,138,132],_DRT=[[168,134,79],[181,146,90],[154,122,69]];
+const cob=(x,y,w,t)=>_pxFill(x,y,w,t,(i,j)=>(i%5==0||(j+((i/5|0)%2)*2)%4==0)?_COBM:pick(_COB,h(i,j)));
+const dirt=(x,y,w,t)=>_pxFill(x,y,w,t,(i,j)=>pick(_DRT,h(i,j)));
 function bld(x,y,w,t,wl,rf){const rh=Math.round(t*.46),wy=y+rh;
  R(x+w,y+5,4,t-3,'rgba(0,0,0,.28)');R(x+3,y+t,w,3,'rgba(0,0,0,.28)');
  R(x,wy,w,t-rh,wl[1]);R(x,wy,2,t-rh,wl[0]);R(x+w-3,wy,3,t-rh,wl[2]);
@@ -176,7 +177,7 @@ for(let x=52;x<=268;x++){const y=100+Math.round(Math.sin(x/8)*2);for(let i=-1;i<
 o.putImageData(img,0,0);
 const R=(x,y,w,t,c)=>{o.fillStyle=c;o.fillRect(x|0,y|0,w|0,t|0)};
 const box=(x,y,w,t)=>{R(x,y,w,1,'#10131c');R(x,y+t-1,w,1,'#10131c');R(x,y,1,t,'#10131c');R(x+w-1,y,1,t,'#10131c')};
-const ell=(cx,cy,rx,ry,c)=>{o.fillStyle=c;for(let j=-ry;j<=ry;j++)for(let i=-rx;i<=rx;i++)if((i/rx)**2+(j/ry)**2<=1)o.fillRect(cx+i,cy+j,1,1)};
+const ell=(cx,cy,rx,ry,c)=>{o.fillStyle=c;for(let j=-ry;j<=ry;j++){let a=null;for(let i=-rx;i<=0;i++)if((i/rx)**2+(j/ry)**2<=1){a=i;break}if(a!==null)o.fillRect(cx+a,cy+j,1-2*a,1)}};
 function bld(x,y,w,t,wl,rf){const rh=t*.45|0,wy=y+rh;R(x+w,y+3,3,t-2,'rgba(0,0,0,.28)');R(x+2,y+t,w,2,'rgba(0,0,0,.28)');R(x,wy,w,t-rh,wl[1]);R(x,wy,1,t-rh,wl[0]);R(x+w-2,wy,2,t-rh,wl[2]);R(x-2,y,w+4,rh,rf[1]);R(x-2,y,w+4,1,rf[0]);R(x-2,y+rh-1,w+4,1,rf[2]);for(let k=3;k<rh-1;k+=3)R(x-2,y+k,w+4,1,rf[2]);R(x+w/2-1|0,y+t-5,3,5,'#3a2412');R(x+2,wy+2,2,3,'#ffd36b');if(w>12)R(x+w-5,wy+2,2,3,'#ffd36b');box(x-2,y,w+4,t)}
 function tw(x,y,w,t,c){R(x+w,y+3,2,t,'rgba(0,0,0,.28)');R(x,y,w,t,'#b9c2d8');R(x,y,1,t,'#d5dcec');R(x+w-2,y,2,t,'#8791aa');R(x+w/2-1|0,y+5,2,4,'#10131c');box(x,y,w,t);const rh=8;for(let i=0;i<rh;i++){const ww=(w+4)*(i+1)/rh|0;R(x+w/2-ww/2|0,y-rh+i,ww,1,i<2?c[0]:i>5?c[2]:c[1])}R(x+w/2|0,y-rh-5,1,5,'#e8e8f0');R(x+w/2+1|0,y-rh-5,4,2,c[1])}
 function tree(x,y,s,c){ell(x+1,y+1,s,2,'rgba(0,0,0,.28)');R(x,y-3,2,4,'#5a3a1e');ell(x,y-6,s,s,c[0]);ell(x-1,y-7,s-1,s-1,c[1]);ell(x-1,y-8,s-2,s-2,c[2])}
@@ -2448,9 +2449,9 @@ function wSprites(){if(WSP)return WSP;const mkc=(w,h,f)=>{const cv=document.crea
 function* wGenG(ci,cj){const X0=ci*CHK,Y0=cj*CHK,G=8,MG=48,GN=(CHK+2*MG)/G+1,K=OVK,M=OVM;wRail();
  const RS=segNear(WSEG,X0,Y0,X0+CHK,Y0+CHK,140),RL=segNear(WRSEG,X0,Y0,X0+CHK,Y0+CHK,140),SP=WSTN();
  const gF=new Float32Array(GN*GN),gM=new Float32Array(GN*GN),gN=new Float32Array(GN*GN),gR=new Float32Array(GN*GN),gC=new Float32Array(GN*GN);
- for(let j=0;j<GN;j++)for(let i=0;i<GN;i++){const wx=X0-MG+i*G,wy=Y0-MG+j*G,x=wx/WSC,y=wy/WSC,k=j*GN+i;gF[k]=wF0(x,y);gM[k]=wvn(x/11+50,y/11+20);
+ for(let j=0;j<GN;j++){if(j%9==8)yield 0;for(let i=0;i<GN;i++){const wx=X0-MG+i*G,wy=Y0-MG+j*G,x=wx/WSC,y=wy/WSC,k=j*GN+i;gF[k]=wF0(x,y);gM[k]=wvn(x/11+50,y/11+20);
   gN[k]=Math.min(cityRectD(wx,wy)/WSC,Math.hypot(wx-WSN.x,(wy-WSN.y)*1.2)/WSC-3);let fd=Math.min(segD(RS,wx,wy),segD(RL,wx,wy));for(const s of SP)fd=Math.min(fd,Math.hypot(wx-s[0],wy-s[1])-40);gR[k]=fd;
-  const cx=wcl(x-.5,0,318.999),cy=wcl(y-.5,0,198.999),xi=cx|0,yi=cy|0,fx=cx-xi,fy=cy-yi,A=M.CF;gC[k]=(A[yi*320+xi]*(1-fx)+A[yi*320+xi+1]*fx)*(1-fy)+(A[(yi+1)*320+xi]*(1-fx)+A[(yi+1)*320+xi+1]*fx)*fy}
+  const cx=wcl(x-.5,0,318.999),cy=wcl(y-.5,0,198.999),xi=cx|0,yi=cy|0,fx=cx-xi,fy=cy-yi,A=M.CF;gC[k]=(A[yi*320+xi]*(1-fx)+A[yi*320+xi+1]*fx)*(1-fy)+(A[(yi+1)*320+xi]*(1-fx)+A[(yi+1)*320+xi+1]*fx)*fy}}
  const gi=(A,wx,wy)=>{const fx0=wcl((wx-X0+MG)/G,0,GN-1.001),fy0=wcl((wy-Y0+MG)/G,0,GN-1.001),xi=fx0|0,yi=fy0|0,fx=fx0-xi,fy=fy0-yi,k=yi*GN+xi;return(A[k]*(1-fx)+A[k+1]*fx)*(1-fy)+(A[k+GN]*(1-fx)+A[k+GN+1]*fx)*fy};
  /* type: 0 grass 1 forest 2 farm 3 mount 4 water 5 sea 6 sand 7 ravine 8 tunnel 9 road 10 bridge 11 parapet */
  const samp=(wx,wy)=>{const x=wx/WSC,y=wy/WSC,d=Math.hypot((x-160)/150,(y-100)/94);{const ii=inIsl(wx,wy);if(ii<1)return[ii>.62?6:0,.3,.3,.5,9e9]}
@@ -2468,7 +2469,7 @@ function* wGenG(ci,cj){const X0=ci*CHK,Y0=cj*CHK,G=8,MG=48,GN=(CHK+2*MG)/G+1,K=O
  /* pixels */
  const cv=document.createElement('canvas');cv.width=CHK;cv.height=CHK;const c=cv.getContext('2d'),id=c.createImageData(CHK,CHK),D=id.data,FOR=new Uint8Array(CHK*CHK);
  const CIN=Object.keys(CWO).filter(k=>{const o2=CWO[k],cc=CFG2[k];return o2.x<X0+CHK&&o2.x+cc.W>X0&&o2.y<Y0+CHK&&o2.y+cc.H>Y0});
- for(let py=0;py<CHK;py++){if(py%32==31)yield 0;const wy=Y0+py;if(wy>=WHT)break;for(let px=0;px<CHK;px++){const wx=X0+px;if(wx>=WWD)break;const q=(py*CHK+px)*4,x=wx/WSC,y=wy/WSC,j=whh(wx,wy);
+ for(let py=0;py<CHK;py++){if(py%8==7)yield 0;const wy=Y0+py;if(wy>=WHT)break;for(let px=0;px<CHK;px++){const wx=X0+px;if(wx>=WWD)break;const q=(py*CHK+px)*4,x=wx/WSC,y=wy/WSC,j=whh(wx,wy);
   const [t,e,m,d,rdx]=samp(wx,wy);let r,g,b,sol=0;
   if(t==5){sol=1;if(d>1){const v=Math.max(0,1.25-d)*.8;r=10+v*10;g=34+v*18;b=74+v*30}else{const tt=(d-.95)/.05;r=24+tt*4;g=70-tt*20;b=130-tt*30;if(d<.956){const f=1-(d-.95)/.006;r+=(220-r)*f*.7;g+=(236-g)*f*.7;b+=(246-b)*f*.7}}const wv=Math.sin(wx*.045+wy*.09+Math.sin(wy*.02)*3);if(wv>.93){r+=30;g+=36;b+=40}}
   else if(t==4){sol=1;const wv=Math.sin(wx*.06+wy*.11+Math.sin(wx*.013)*4);r=48;g=112;b=180;if(wv>.9){r+=34;g+=40;b+=36}r+=j*6;g+=j*6;b+=j*6;const bb=((x-160)/70)**2+((y-206)/32)**2;if(bb<1&&bb>.72){r=210;g=236;b=246}}
@@ -2543,20 +2544,27 @@ function wSites(){if(WSITES)return WSITES;wRail();const ryA=x=>{let best=null,bd
  {x0:1250,y0:1760,x1:1360,y1:1830,f:()=>{bld(1270,1768,70,46,WB,RO);wSign(1226,1830,'Сансет Вэйл')}}];
  return WSITES}
 /* ---------- chunk cache ---------- */
-function wGet(ci,cj){const k=ci+cj*1000;let e=WCH.get(k);if(e){WCH.delete(k);WCH.set(k,e);return e}e=wGen(ci,cj);WCH.set(k,e);while(WCH.size>56){const f=WCH.keys().next().value;WCH.delete(f)}return e}
-function wEnsure(x,y){const ci=Math.floor(x/CHK),cj=Math.floor(y/CHK);if(ci<0||cj<0||ci>=CWN||cj>=CHN)return;if(!WGEN[cj*CWN+ci])wGet(ci,cj)}
+function wGet(ci,cj){const k=ci+cj*1000;let e=WCH.get(k);if(e){WCH.delete(k);WCH.set(k,e);return e}if(wJob&&wJob.k===k){let r;do{r=wJob.g.next()}while(!r.done);e=r.value;wJob=null}else e=wGen(ci,cj);WCH.set(k,e);while(WCH.size>56){const f=WCH.keys().next().value;WCH.delete(f)}return e}
+function wCovered(ci,cj){const X0=ci*CHK,Y0=cj*CHK;for(const k in CWO){const sc=SCN[k];if(!sc||sc.W!==CFG2[k].W)continue;const o2=CWO[k];if(X0>=o2.x+16&&Y0>=o2.y+16&&X0+CHK<=o2.x+sc.W-16&&Y0+CHK<=o2.y+sc.H-16)return 1}return 0}
+function wEnsure(x,y){const ci=Math.floor(x/CHK),cj=Math.floor(y/CHK);if(ci<0||cj<0||ci>=CWN||cj>=CHN)return;if(!WGEN[cj*CWN+ci]){if(wCovered(ci,cj)){WGEN[cj*CWN+ci]=1;return}wGet(ci,cj)}}
 function wBlk(x,y){x=Math.round(x);y=Math.round(y);if(x<4||y<4||x>=WWD-4||y>=WHT-2)return 1;wEnsure(x-3,y);wEnsure(x+3,y);return WS0[y*WWD+x]||WS0[y*WWD+x-3]||WS0[y*WWD+x+3]}
 function cityF(sc){if(sc.fcv)return sc.fcv;const c=document.createElement('canvas');c.width=sc.W;c.height=sc.H;const g=c.getContext('2d');g.drawImage(sc.cv,0,0);g.globalCompositeOperation='destination-out';const F=14;
  const lin=(x0,y0,x1,y1,rx,ry,rw,rh)=>{const gr=g.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(rx,ry,rw,rh)};
  lin(0,0,F,0,0,0,F,sc.H);lin(sc.W,0,sc.W-F,0,sc.W-F,0,F,sc.H);lin(0,0,0,F,0,0,sc.W,F);lin(0,sc.H,0,sc.H-F,0,sc.H-F,sc.W,F);return sc.fcv=c}
-function wSyncCity(k,sc0){const sc=sc0||SCN[k];if(!sc||!WS0)return;const o2=CWO[k];for(let y=0;y<sc.H;y++){const wy=o2.y+y;if(wy<0||wy>=WHT)continue;for(let x=0;x<sc.W;x++){const wx=o2.x+x;if(wx<0||wx>=WWD)continue;WS0[wy*WWD+wx]=sc.S[y*sc.W+x]}}}
+function wSyncCity(k,sc0){const sc=sc0||SCN[k];if(!sc||!WS0)return;const o2=CWO[k],x0=Math.max(0,-o2.x),x1=Math.min(sc.W,WWD-o2.x);if(x1<=x0)return;for(let y=0;y<sc.H;y++){const wy=o2.y+y;if(wy<0||wy>=WHT)continue;WS0.set(sc.S.subarray(y*sc.W+x0,y*sc.W+x1),wy*WWD+o2.x+x0)}}
 let wPre=0;
 function wDraw(cx,cy){if(!WS0)return;const i0=Math.max(0,Math.floor(cx/CHK)),j0=Math.max(0,Math.floor(cy/CHK)),i1=Math.min(CWN-1,Math.floor((cx+VW)/CHK)),j1=Math.min(CHN-1,Math.floor((cy+VH)/CHK));
- for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)gx.drawImage(wGet(i,j),i*CHK-cx,j*CHK-cy);
+ for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(!wCovered(i,j))gx.drawImage(wGet(i,j),i*CHK-cx,j*CHK-cy);
  for(const k in CWO){const sc=SCN[k];if(!sc||sc===cur)continue;const o2=CWO[k];if(o2.x>cx+VW||o2.y>cy+VH||o2.x+sc.W<cx||o2.y+sc.H<cy)continue;gx.drawImage(cityF(sc),o2.x-cx,o2.y-cy)}
  /* pre-generate one neighbouring chunk per frame */
- if(wJob){const r=wJob.g.next();if(r.done){if(!WCH.has(wJob.k)){WCH.set(wJob.k,r.value);while(WCH.size>56){const f=WCH.keys().next().value;WCH.delete(f)}}wJob=null}return}
- for(let j=j0-1;j<=j1+1;j++)for(let i=i0-1;i<=i1+1;i++){if(i<0||j<0||i>=CWN||j>=CHN)continue;if(!WCH.has(i+j*1000)){wJob={k:i+j*1000,g:wGenG(i,j)};return}}}
+ wPrefetch(cx,cy,i0,j0,i1,j1)}
+/* background chunk generation: a few ms per frame, nearest to where the player is heading first */
+let wVX=0,wVY=0,wLPX=null,wLPY=0;
+function wNextChunk(cx,cy,i0,j0,i1,j1){if(wLPX!=null){const dx=cx-wLPX,dy=cy-wLPY;if(Math.abs(dx)<40&&Math.abs(dy)<40){wVX=wVX*.9+dx*.1;wVY=wVY*.9+dy*.1}}wLPX=cx;wLPY=cy;const lx=cx+VW/2+wVX*90,ly=cy+VH/2+wVY*90;let best=null,bd=1e9;
+ for(let j=j0-2;j<=j1+2;j++)for(let i=i0-2;i<=i1+2;i++){if(i<0||j<0||i>=CWN||j>=CHN||WCH.has(i+j*1000)||wCovered(i,j))continue;const d=Math.hypot((i+.5)*CHK-lx,(j+.5)*CHK-ly);if(d<bd){bd=d;best=i+j*1000}}return best}
+function wPrefetch(cx,cy,i0,j0,i1,j1){if(typeof cbStep=='function')cbStep();const t0=performance.now();let n=0;
+ while(n<1||performance.now()-t0<7){if(!wJob){const k=wNextChunk(cx,cy,i0,j0,i1,j1);if(k==null)break;wJob={k,g:wGenG(k%1000,Math.floor(k/1000))}}
+  const r=wJob.g.next();n++;if(r.done){if(!WCH.has(wJob.k)){WCH.set(wJob.k,r.value);while(WCH.size>56){const f=WCH.keys().next().value;WCH.delete(f)}}wJob=null}}}
 function drawTrainsW(cx,cy){if(cx>2300||cx+VW<1000||cy>1900||cy+VH<650)return;const ts=trainsNow(),now=performance.now()/1e3,lit=nightA()>.15,K=3,scale=.2*K,L=trainBmp('loco',lit,scale),C=trainBmp('car',lit,scale);
  gx.save();gx.beginPath();gx.rect(0,0,VW,VH);gx.ellipse(WTUN.x-cx,WTUN.y-cy,WTUN.rx,WTUN.ry,0,0,6.2832,true);gx.clip('evenodd');
  for(const t of ts){const dir=t.dir,sm=t.run?1:(seasonIdx()==2?0:.4),u=K/WSC;
@@ -2578,7 +2586,7 @@ function wRegion(wx,wy){if(Math.hypot(wx-WSN.x,wy-WSN.y)<260)return 'Снези�
 /* transitions between the world and the cities (seamless) */
 function wTrans(sc){if(!WS0)return 0;
  if(sc.world){for(const k in CWO){const o2=CWO[k],c=CFG2[k];if(P.x>o2.x+3&&P.y>o2.y+3&&P.x<o2.x+c.W-3&&P.y<o2.y+c.H-3){const pos={x:P.x-o2.x,y:P.y-o2.y};if(SCN[k]){setScene(SCN[k],pos);return 1}goTo(k,()=>{const s2=mkCity(k);return s2},pos);return 1}
-   if(!SCN[k]&&!wBusy){const d=cityRectD(P.x,P.y);if(d<500){wBusy=1;setTimeout(()=>{try{if(!SCN[k])SCN[k]=mkCity(k)}catch(e){console.error(e)}wBusy=0},30)}}}
+   if(!SCN[k]&&!wBusy){const d=Math.hypot(Math.max(o2.x-P.x,0,P.x-(o2.x+c.W)),Math.max(o2.y-P.y,0,P.y-(o2.y+c.H)));if(d<420){wBusy=1;setTimeout(()=>{try{if(!SCN[k])SCN[k]=typeof mkCityBg=='function'?mkCityBg(k):mkCity(k)}catch(e){console.error(e)}wBusy=0},30)}}}
   if(++wRegT%30==0){const n=wRegion(P.x,P.y);if(n!=wRegN){wRegN=n;sc.title=n;$('hudt').textContent=n}}return 0}
  if(sc.wo&&!sc.in&&(P.x<0||P.y<0||P.x>=sc.W||P.y>=sc.H)){const w=SCN.ov;if(!w)return 0;setScene(w,{x:P.x+sc.wo.x,y:P.y+sc.wo.y});wRegN='';return 1}return 0}
 let wBusy=0;
@@ -4219,7 +4227,7 @@ Object.assign(FOEK,{chief:{hp:170,dmg:[10,15],sp:38,hum:1,nm:'Хар Хэрээ 
 {const _fb=foeBmp;foeBmp=function(k,fr){return _fb(k=='whitewolf'?'wolf':k,fr)}}
 const WANT=[['chief','Хар Хэрээ','Селестиний баруун замд нуугдаж буй дээрэмчдийн толгойлогч',1500,'celestin',-140,320],['captain','Ахмад Шарсүүл','Элинтиагийн эрэг дагуу хулгай хийдэг далайн дээрэмчин',1800,'elinthia',260,-70],['whitewolf','Цагаан чоно','Монолитын ойд аянчдыг айлгадаг аварга цагаан чоно',1200,'monolit',-150,200]];
 function wantPos(w){const o2=CWO[w[4]];let x=o2.x+w[5],y=o2.y+w[6];for(let r=0;r<200;r+=8)for(let a=0;a<6.28;a+=.5){const X=Math.round(x+Math.cos(a)*r),Y=Math.round(y+Math.sin(a)*r);if(!wBlk(X,Y)&&!wBlk(X+4,Y)&&!wBlk(X-4,Y))return[X,Y]}return[x,y]}
-function wantTick(sc){if(!sc||!sc.world||typeof CWO=='undefined')return;ME.bounty=ME.bounty||{};for(const w of WANT){if(ME.bounty[w[0]])continue;if((sc.foes||[]).some(f=>f.want==w[0]))continue;const [x,y]=w.p||(w.p=wantPos(w));if(Math.hypot(P.x-x,P.y-y)<260){const f=addFoe(sc,w[0],x,y);f.want=w[0];f.onDie=()=>{ME.bounty[w[0]]=ME.day;ME.coins+=w[3];ME.star+=4;if(ME.guard)ME.guardXP=(ME.guardXP||0)+3;hud();save();ui('<h2>📜 Эрэн сурвалжлагдсан этгээд баригдлаа!</h2><p>'+w[1]+' ялагдлаа. Хотын захиргаа шагналыг тань олгов.</p><p>💰+'+w[3]+' · ★+4</p><button data-a="close">Хаах</button>')};say2('⚠ '+w[1]+' ойрхон байна!')}}}
+function wantTick(sc){if(!sc||!sc.world||typeof CWO=='undefined')return;ME.bounty=ME.bounty||{};for(const w of WANT){if(ME.bounty[w[0]])continue;if((sc.foes||[]).some(f=>f.want==w[0]))continue;if(!w.p){const o2=CWO[w[4]];if(Math.hypot(P.x-o2.x-w[5],P.y-o2.y-w[6])>520)continue;w.p=wantPos(w)}const [x,y]=w.p;if(Math.hypot(P.x-x,P.y-y)<260){const f=addFoe(sc,w[0],x,y);f.want=w[0];f.onDie=()=>{ME.bounty[w[0]]=ME.day;ME.coins+=w[3];ME.star+=4;if(ME.guard)ME.guardXP=(ME.guardXP||0)+3;hud();save();ui('<h2>📜 Эрэн сурвалжлагдсан этгээд баригдлаа!</h2><p>'+w[1]+' ялагдлаа. Хотын захиргаа шагналыг тань олгов.</p><p>💰+'+w[3]+' · ★+4</p><button data-a="close">Хаах</button>')};say2('⚠ '+w[1]+' ойрхон байна!')}}}
 setInterval(()=>{try{if(started&&cur&&cur.world&&!modalOn)wantTick(cur)}catch(e){}},1500);
 {const _oj=openJobs;openJobs=function(){_oj();try{ME.bounty=ME.bounty||{};const b=document.createElement('div');b.innerHTML='<p><b>📜 Эрэн сурвалжлах</b></p>'+WANT.map(w=>'<div class="rw"><span>'+(ME.bounty[w[0]]?'✅ ':'🎯 ')+w[1]+' <i>'+w[2]+' (📍 '+TIT[w[4]]+'-ийн орчим)</i></span><b>'+w[3]+'</b></div>').join('');mod.insertBefore(b,mod.lastElementChild)}catch(e){}}}
 /* ---------- the Queen's guard ---------- */
@@ -6985,6 +6993,38 @@ function mesoMigrate(){if(typeof ME=='undefined'||!ME||ME.mesoV==MESO.v)return;M
  if(ME.pos&&ME.pos.k=='mesopatami'){ME.pos.x=270;ME.pos.y=MESO.cy-18}
  if(ME.land&&ME.land.k=='mesopatami'){delete ME.land.x;delete ME.land.y}}
 {const _pt=posTick;posTick=function(){try{mesoMigrate()}catch(e){}return _pt.apply(this,arguments)}}
+/* ===== ENGINE 61: faster city building (ground painted in one pass instead of one fillRect per pixel) ===== */
+const _pgC=document.createElement('canvas').getContext('2d');
+function _rgb(c){_pgC.fillStyle='#000';_pgC.fillStyle=c;const s=_pgC.fillStyle;if(s[0]=='#')return[parseInt(s.slice(1,3),16),parseInt(s.slice(3,5),16),parseInt(s.slice(5,7),16)];const m=s.match(/[\d.]+/g)||[0,0,0];return[+m[0],+m[1],+m[2]]}
+function _ih(x,y){let n=Math.imul(x,374761393)+Math.imul(y,668265263)|0;n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296}
+function paintGround(c){const w=W,hh=H,cv=document.createElement('canvas');cv.width=w;cv.height=hh;const x2=cv.getContext('2d'),img=x2.createImageData(w,hh),d=img.data,G=c.gr.map(_rgb),T=_rgb(c.tf);
+ /* value noise sampled once per 10px cell corner */
+ const cw=Math.ceil(w/10)+2,ch=Math.ceil(hh/10)+2,HC=new Float32Array(cw*ch);for(let j=0;j<ch;j++)for(let i=0;i<cw;i++)HC[j*cw+i]=h(i,j);
+ for(let y=0;y<hh;y++){const fy=y/10,yi=Math.floor(fy),yf=fy-yi,v=yf*yf*(3-2*yf);for(let x=0;x<w;x++){const fx=x/10,xi=Math.floor(fx),xf=fx-xi,u=xf*xf*(3-2*xf),a=yi*cw+xi,nv=(HC[a]*(1-u)+HC[a+1]*u)*(1-v)+(HC[a+cw]*(1-u)+HC[a+cw+1]*u)*v,p=nv>.55?1:0,n=_ih(x,y),col=G[n<.5?p?1:0:n<.85?p?0:1:2]||G[0],k=(y*w+x)*4;d[k]=col[0];d[k+1]=col[1];d[k+2]=col[2];d[k+3]=255}}
+ for(let y=0;y<hh;y++)for(let x=0;x<w;x++)if(_ih(x*3+7,y*7+3)>.985){for(const yy of[y-1,y])if(yy>=0){const k=(yy*w+x)*4;d[k]=T[0];d[k+1]=T[1];d[k+2]=T[2]}}
+ x2.putImageData(img,0,0);o.drawImage(cv,0,0)}
+
+/* ---- cities built in the background while you travel: buildings' hi-res pictures are painted a few per frame ---- */
+let CBLAZY=0,CBQ=[];
+{const _cb=cityBuildings;cityBuildings=function(k,sc,recs){if(!CBLAZY)return _cb.apply(this,arguments);
+ const ctx=sc.cv.getContext('2d'),snow=k=='monolit'||(typeof seasonIdx=='function'&&seasonIdx()==0&&k!='mesopatami'),ny=typeof NY!='undefined'&&!!NY,done=[],used={};
+ for(const r of recs){const it=sc.items[r.ii];if(!it)continue;const n=it.n;let spec;
+  if(r.t=='mnr'){const q=r.s|0;spec={key:k+':'+n+':'+r.x+','+r.y,v:HB.MV[q%8],w:56,h:46,wl:r.wl,rf:r.rf,snow,ny};spec.manor=1}
+  else{used[n]=(used[n]||0);const kd=bKindT(n,used[n]);used[n]++;if(!kd)continue;spec={key:k+':'+n+':'+r.x+','+r.y,kind:kd,name:n,w:r.w,h:r.h,city:k,wl:r.wl,rf:r.rf,snow,ny}}
+  done.push([r,spec])}
+ for(let i=done.length-1;i>=0;i--){const z=done[i][0].sn;if(!z)continue;enrichPatch(z.img,z.x,z.y,sc.W,sc.H);ctx.putImageData(z.img,z.x,z.y);for(let j=0;j<z.h;j++)for(let q=0;q<z.w;q++)sc.S[(z.y+j)*sc.W+z.x+q]=z.s[j*z.w+q]}
+ done.sort((a,b)=>(a[0].y+a[0].h)-(b[0].y+b[0].h));sc._lazy=[];
+ for(const [r,spec] of done){const px=r.x+r.w/2,py=r.y+r.h;for(let j=Math.max(0,r.y+2);j<Math.min(sc.H,py);j++)for(let i=Math.max(0,r.x);i<Math.min(sc.W,r.x+r.w);i++)sc.S[j*sc.W+i]=1;
+  const ph={x:px,y:py,bld:1,lazy:1,smoke:[],draw(){}};sc.props.push(ph);sc._lazy.push({spec,ph,px,py})}
+ if(sc._lazy.length)CBQ.push(sc)}}
+function cbOne(sc){const it=sc._lazy.shift();if(!it)return;let B=BLDB.get(it.spec.key);if(!B){try{B=it.spec.manor?HB.manorBmp(it.spec):HB.townBmp(it.spec)}catch(e){console.error(e);return}BLDB.set(it.spec.key,B)}
+ const ctx=sc.cv.getContext('2d');ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(B.cv,it.px-B.ox/Q,it.py-B.oy/Q,B.w/Q,B.h/Q);ctx.restore();
+ const bp=bProp(B,it.px,it.py),i=sc.props.indexOf(it.ph);if(i>=0)sc.props[i]=bp;else sc.props.push(bp);
+ if(B.lamps)B.lamps.forEach(l=>sc.lights.push({x:it.px+l[0],y:it.py+l[1],r:16}));else if(B.lamp)sc.lights.push({x:it.px+B.lamp[0],y:it.py+B.lamp[1],r:14});sc.lights.push({x:it.px,y:it.py-6,r:10})}
+function cbFinish(sc){while(sc._lazy&&sc._lazy.length)cbOne(sc);sc._lazy=null;sc.fcv=null;CBQ=CBQ.filter(s=>s!==sc)}
+function cbStep(){if(!CBQ.length)return;const t0=performance.now();let n=0;while(CBQ.length&&(n<1||performance.now()-t0<4)){const sc=CBQ[0];if(!sc._lazy||!sc._lazy.length){cbFinish(sc);continue}cbOne(sc);n++}}
+function mkCityBg(k){CBLAZY=1;try{return mkCity(k)}finally{CBLAZY=0}}
+{const _ss=setScene;setScene=function(sc){if(sc&&sc._lazy)cbFinish(sc);return _ss.apply(this,arguments)}}
 
 </script>
 <script>
