@@ -7942,7 +7942,7 @@ function gLayout(seed){const R=rvRng('garden|'+seed),L=[];const mir=R.ch(.5);con
  const left=R.shuf(['rose','tea','pond']),right=R.shuf(['pool','citrus','kitchen']),top=R.shuf(['orchid','croquet','gazebo']);
  const slotsL=[[24,96,130,96],[24,206,130,96],[24,316,130,90]],slotsR=[[GW-154,96,130,96],[GW-154,206,130,96],[GW-154,316,130,90]],slotsT=[[24,18,170,64],[GW/2-70,14,140,62],[GW-194,18,170,64]];
  left.forEach((k,i)=>{const s=slotsL[i];L.push({k,x:X(s[0]+(mir?s[2]:0)),y:s[1],w:s[2],h:s[3]})});right.forEach((k,i)=>{const s=slotsR[i];L.push({k,x:X(s[0]+(mir?s[2]:0)),y:s[1],w:s[2],h:s[3]})});top.forEach((k,i)=>{const s=slotsT[i];L.push({k,x:s[0],y:s[1],w:s[2],h:s[3]})});
- L.push({k:'gate',x:GW/2,y:GH-6});
+ L.push({k:'gate',x:68,y:GH-6});
  return L}
 const GNAME={house:'Харш',terrace:'Тагт',fountain:'Усан оргилуур',parterre:'Хээтэй цэцгийн мандал',rose:'Сарнайн цэцэрлэг',tea:'Цайны асар',pond:'Бадамлянхуат нуур',pool:'Усан сан',citrus:'Жүржийн төгөл',kitchen:'Ногооны талбай',orchid:'Цахирмаа цэцгийн хүлэмж',croquet:'Крокетын зүлэг',gazebo:'Бөмбөгөр асар'};
 /* ---------- the walkable garden ---------- */
@@ -7953,11 +7953,11 @@ function mkGarden(key,title){const L=gLayout(key),fl=L.flower;
   F(0,0,GW,GH,'#6aa850');for(let x=0;x<GW;x+=24)F(x,0,12,GH,'rgba(255,255,255,.05)');for(let i=0;i<900;i++){const x=(i*61.7)%GW,y=(i*37.3+i*i*.01)%GH;F(x,y,1,1.6,i%3?'rgba(40,90,30,.35)':'rgba(180,220,140,.35)')}
   /* boundary hedge + trees */
   const hedge=(x,y,w,h)=>{F(x,y,w,h,'#2f6a30');F(x,y,w,Math.min(2,h),'#4f8a46');for(let i=0;i<w;i+=3)E(x+i+1,y+1,1.6,1.2,'#5a9a4a');solid(x,y,w,h)};
-  hedge(0,0,GW,8);hedge(0,0,8,GH);hedge(GW-8,0,8,GH);hedge(0,GH-8,GW/2-26,8);hedge(GW/2+26,GH-8,GW/2-26,8);
+  hedge(0,0,GW,8);hedge(0,0,8,GH);hedge(GW-8,0,8,GH);hedge(0,GH-8,44,8);hedge(92,GH-8,GW-92,8);
   for(let i=0;i<14;i++){tree(14+(i*43)%(GW-28),12,4,['#2c6b3a','#3b8a48','#58a85a'])}
   const path=(x,y,w,h)=>{F(x,y,w,h,'#e8dcc0');for(let i=0;i<w*h/30;i++)F(x+((i*13.7)%w),y+((i*7.3)%h),1,1,i%2?'#d0c4a4':'#f4ecd8')};
   /* gravel walks */
-  path(GW/2-14,8,28,GH-16);path(20,GH/2-24,GW-40,20);path(20,88,GW-40,8);path(20,GH-128,GW-40,10);path(158,88,8,GH-216);path(GW-166,88,8,GH-216);
+  path(GW/2-14,8,28,GH-16);path(20,GH/2-24,GW-40,20);path(20,88,GW-40,8);path(20,GH-128,GW-40,10);path(158,88,8,GH-216);path(GW-166,88,8,GH-216);path(58,GH-128,14,122);
   for(const z of L){const {x,y,w,h}=z;
    if(z.k=='house'){F(x,y,w,h,'#ece4d4');F(x,y,w,6,'#5a6a80');for(let i=0;i<9;i++){F(x+10+i*23,y+14,12,18,'#8ab0d0');F(x+10+i*23,y+14,12,2,'#f4eedc')}F(GW/2-14,y+30,28,32,'#7a4a2a');F(GW/2-12,y+32,24,30,'#8a5a30');solid(x,y,w,h);item(title||'Харш','Харшийн арын хаалга — ✋ дотогш орох',GW/2-20,y+28,40,36);ITEMS[ITEMS.length-1].act='gin'}
    else if(z.k=='terrace'){F(x,y,w,h,'#f2ece0');for(let i=0;i<w;i+=12)for(let j=0;j<h;j+=12)if((i+j)/12%2<1)F(x+i,y+j,12,12,'#e2d8c4');F(x,y,w,3,'#d8ccb4');for(let i=x;i<x+w;i+=10){F(i,y-6,3,6,'#f4f0e8')}F(x,y-7,w,2,'#e8e0d0');
@@ -8044,6 +8044,30 @@ function paintGardenMap(c,L,title){const fl=L.flower,W2=GW,H2=GH+40,oy=34;
  /* paper, frame, title */
  c.fillStyle='rgba(120,90,40,.06)';for(let i=0;i<4000;i++)c.fillRect((i*97.3)%W2,(i*53.7+i*i*.013)%H2,2,1);
  c.strokeStyle='#5a4a32';c.lineWidth=2;c.strokeRect(4,oy-2,W2-8,GH+2);c.fillStyle='#3a2e1e';c.font='italic 20px Georgia, serif';c.textAlign='center';c.fillText(title,W2/2,24)}
+/* ===== ENGINE 70: fenced grounds in the city — every manor and palace gets a garden gate you can walk through ===== */
+const GATERX=/шилтгээн|ордон|цайз|эдлэн|Эдлэн|харш|овог/,GATENO=/Миний|байшин|балгас/;
+function cityGates(k,sc){if(!sc||!sc.items||sc._gates)return;sc._gates=1;const c=sc.cv.getContext('2d'),q=sc.q||1;c.save();c.setTransform(q,0,0,q,0,0);
+ const P2=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+ const freeAt=(x,y,w,h,self)=>{if(x<4||y<4||x+w>sc.W-4||y+h>sc.H-4)return 0;for(let j=y;j<y+h;j+=2)for(let i=x;i<x+w;i+=2)if(sc.S[j*sc.W+i])return 0;return!sc.items.some(t=>t!==self&&t.w<400&&x<t.x+t.w&&x+w>t.x&&y<t.y+t.h&&y+h>t.y)};
+ const bld=sc.items.filter(t=>GATERX.test(t.n)&&!GATENO.test(t.n)&&ENT.test(t.n)&&t.e!==0&&t.w>=30);
+ for(const it of bld){const cands=[[it.x+it.w+4,it.y+it.h-22],[it.x-60,it.y+it.h-22],[it.x+it.w+4,it.y+it.h-50],[it.x-60,it.y+it.h-50],[it.x+it.w/2-28,it.y+it.h+18],[it.x+it.w+20,it.y+it.h+4],[it.x-76,it.y+it.h+4]];
+  let g=null;for(const [x,y] of cands){if(freeAt(Math.round(x),Math.round(y),56,22,it)){g=[Math.round(x),Math.round(y)];break}}if(!g)continue;const [x,y]=g;
+  /* iron railings either side, two stone pillars with lamps, a wrought-iron gate between */
+  for(const [rx,rw] of[[x,16],[x+40,16]]){P2(rx,y+14,rw,2,'#2a2a30');for(let i=rx;i<rx+rw;i+=3){P2(i,y+6,1,9,'#3a3a44');P2(i,y+5,1,1,'#c8a040')}P2(rx,y+8,rw,1,'#3a3a44');solid(0,0,0,0)}
+  for(const px of[x+15,x+38]){P2(px,y,4,16,'#e8e2d4');P2(px,y,4,1,'#fbf8f0');P2(px+3,y,1,16,'#bdb5a4');P2(px-1,y-1,6,2,'#d8d0c0');P2(px+1,y-4,2,3,'#c8a040');P2(px+1,y-5,2,1,'#ffe27a')}
+  for(let i=x+20;i<x+38;i+=2){P2(i,y+4,1,12,'#22222a')}c.strokeStyle='#22222a';c.lineWidth=1;c.beginPath();c.arc(x+28.5,y+8,8,Math.PI,0);c.stroke();P2(x+27,y+9,3,2,'#c8a040');
+  P2(x-2,y+17,60,4,'rgba(60,100,40,.35)');for(let i=x;i<x+56;i+=5){c.fillStyle=['#e8608a','#f4e080','#ffffff'][(i/5|0)%3];c.fillRect(i+1,y+18,2,2)}
+  for(let j=y+14;j<y+16;j++)for(let i=x;i<x+56;i++)if(i<x+15||i>x+41)sc.S[j*sc.W+i]=1;for(let j=y;j<y+16;j++)for(const px of[x+15,x+38])for(let i=px;i<px+4;i++)sc.S[j*sc.W+i]=1;
+  sc.items.push({n:'🌳 Цэцэрлэгийн хаалга',t:it.n+' — цэцэрлэг рүү ✋',x:x+18,y:y+2,w:22,h:20,act:'garden',gk:'in:'+k+it.n,gt:it.n,src:{k,x:x+28,y:y+24,bit:it}});
+  sc.lights&&sc.lights.push({x:x+17,y:y-4,r:12},{x:x+40,y:y-4,r:12})}
+ c.restore();sc.fcv=null;try{if(typeof wSyncCity=='function'&&typeof CWO!='undefined'&&CWO[k])wSyncCity(k,sc)}catch(e){}}
+{const _mc=mkCity;mkCity=function(k){const sc=_mc.apply(this,arguments);try{cityGates(k,sc)}catch(e){console.error(e)}return sc}}
+/* entering from a city gate or from inside the house */
+ACTS.garden=it=>{const key=it.gk||(cur.k||'').replace(/\d+$/,'');GRET=it.src?Object.assign({},it.src):{k:cur.k,x:P.x,y:P.y,fromIn:1};const t=it.gt||'Эдлэн';goTo('gd:'+key,()=>mkGarden(key,t),{x:66,y:GH-24})};
+ACTS.gin=()=>{const G=GRET;if(!G)return exitB();if(G.fromIn&&SCN[G.k])return goTo(G.k,null,{x:G.x,y:G.y});if(G.bit){const it=G.bit,kd=KIND.find(([r])=>r.test(it.n))[1];ret={k:G.k,x:G.x,y:G.y};return goTo('in:'+G.k+it.n+'0',()=>mkIn(kd,it,G.k))}exitB()};
+ACTS.gout=()=>{const G=GRET;if(G&&!G.fromIn&&SCN[G.k])return goTo(G.k,null,{x:G.x,y:G.y});if(G&&G.fromIn&&SCN[G.k])return goTo(G.k,null,{x:G.x,y:G.y});exitB()};
+/* the garden's own front gate leads back to the street */
+{const _mg=mkGarden;mkGarden=function(key,title){const sc=_mg.apply(this,arguments);try{sc.items.push({n:'🚪 Цэцэрлэгийн хаалга',t:'Гудамж руу гарах ✋',x:44,y:GH-16,w:48,h:16,act:'gout'})}catch(e){}return sc}}
 
 </script>
 <script>
