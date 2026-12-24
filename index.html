@@ -7929,6 +7929,122 @@ function paintDoll(c,W,H,id,fem,shoe,hat,dye){const D=JSON.parse(JSON.stringify(
 function wDoll(body,feet,head){const d=$('wdc');if(!d)return;const c=d.getContext('2d');const f=feet&&wdGet('feet',feet),h=head&&wdGet('head',head);paintDoll(c,300,480,body||'plain',ME.gender=='f',(f&&f[4].sh)||'#4a2c1a',h?h[4]:null,(body&&ME.dye&&body==ME.wear.body)?ME.dye:null)}
 {const _wt=ACT.wtry;ACT.wtry=d=>{_wt(d);const w=Object.assign({},ME.wear);w[d.s]=d.i;wDoll(w.body,w.feet,w.head)}}
 
+/* ===== ENGINE 69: estate gardens — a walkable formal garden behind every manor and palace, plus a painted estate map ===== */
+const GW=600,GH=460;
+function gLayout(seed){const R=rvRng('garden|'+seed),L=[];const mir=R.ch(.5);const X=x=>mir?GW-x:x;
+ const flower=R.pick([['#e8608a','#f2a8c8','#ffffff'],['#e84a4a','#f4e080','#ffffff'],['#a070d0','#e8a0e8','#f4f0ff'],['#f0a040','#f8e080','#e85a5a']]);
+ L.flower=flower;L.mir=mir;
+ L.push({k:'house',x:GW/2-110,y:GH-70,w:220,h:62});
+ L.push({k:'terrace',x:GW/2-120,y:GH-118,w:240,h:46});
+ L.push({k:'axis',x:GW/2-14,y:90,w:28,h:GH-210});
+ L.push({k:'fountain',x:GW/2,y:GH/2-10,r:30});
+ for(const [dx,dy] of[[-1,-1],[1,-1],[-1,1],[1,1]])L.push({k:'parterre',x:GW/2+dx*(dx<0?96:22)+(dx<0?0:0),y:GH/2-10+dy*(dy<0?84:18)+(dy<0?0:0),w:74,h:62,v:R.pick([0,1,2])});
+ const left=R.shuf(['rose','tea','pond']),right=R.shuf(['pool','citrus','kitchen']),top=R.shuf(['orchid','croquet','gazebo']);
+ const slotsL=[[24,96,130,96],[24,206,130,96],[24,316,130,90]],slotsR=[[GW-154,96,130,96],[GW-154,206,130,96],[GW-154,316,130,90]],slotsT=[[24,18,170,64],[GW/2-70,14,140,62],[GW-194,18,170,64]];
+ left.forEach((k,i)=>{const s=slotsL[i];L.push({k,x:X(s[0]+(mir?s[2]:0)),y:s[1],w:s[2],h:s[3]})});right.forEach((k,i)=>{const s=slotsR[i];L.push({k,x:X(s[0]+(mir?s[2]:0)),y:s[1],w:s[2],h:s[3]})});top.forEach((k,i)=>{const s=slotsT[i];L.push({k,x:s[0],y:s[1],w:s[2],h:s[3]})});
+ L.push({k:'gate',x:GW/2,y:GH-6});
+ return L}
+const GNAME={house:'Харш',terrace:'Тагт',fountain:'Усан оргилуур',parterre:'Хээтэй цэцгийн мандал',rose:'Сарнайн цэцэрлэг',tea:'Цайны асар',pond:'Бадамлянхуат нуур',pool:'Усан сан',citrus:'Жүржийн төгөл',kitchen:'Ногооны талбай',orchid:'Цахирмаа цэцгийн хүлэмж',croquet:'Крокетын зүлэг',gazebo:'Бөмбөгөр асар'};
+/* ---------- the walkable garden ---------- */
+function mkGarden(key,title){const L=gLayout(key),fl=L.flower;
+ const sc=mk('gd:'+key,GW,GH,()=>{
+  const c=o,F=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)},E=(x,y,rx,ry,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill()},lg=(x0,y0,x1,y1,st)=>{const g=c.createLinearGradient(x0,y0,x1,y1);st.forEach(s=>g.addColorStop(s[0],s[1]));return g};
+  /* lawn with mowing stripes */
+  F(0,0,GW,GH,'#6aa850');for(let x=0;x<GW;x+=24)F(x,0,12,GH,'rgba(255,255,255,.05)');for(let i=0;i<900;i++){const x=(i*61.7)%GW,y=(i*37.3+i*i*.01)%GH;F(x,y,1,1.6,i%3?'rgba(40,90,30,.35)':'rgba(180,220,140,.35)')}
+  /* boundary hedge + trees */
+  const hedge=(x,y,w,h)=>{F(x,y,w,h,'#2f6a30');F(x,y,w,Math.min(2,h),'#4f8a46');for(let i=0;i<w;i+=3)E(x+i+1,y+1,1.6,1.2,'#5a9a4a');solid(x,y,w,h)};
+  hedge(0,0,GW,8);hedge(0,0,8,GH);hedge(GW-8,0,8,GH);hedge(0,GH-8,GW/2-26,8);hedge(GW/2+26,GH-8,GW/2-26,8);
+  for(let i=0;i<14;i++){tree(14+(i*43)%(GW-28),12,4,['#2c6b3a','#3b8a48','#58a85a'])}
+  const path=(x,y,w,h)=>{F(x,y,w,h,'#e8dcc0');for(let i=0;i<w*h/30;i++)F(x+((i*13.7)%w),y+((i*7.3)%h),1,1,i%2?'#d0c4a4':'#f4ecd8')};
+  /* gravel walks */
+  path(GW/2-14,8,28,GH-16);path(20,GH/2-24,GW-40,20);path(20,88,GW-40,8);path(20,GH-128,GW-40,10);path(158,88,8,GH-216);path(GW-166,88,8,GH-216);
+  for(const z of L){const {x,y,w,h}=z;
+   if(z.k=='house'){F(x,y,w,h,'#ece4d4');F(x,y,w,6,'#5a6a80');for(let i=0;i<9;i++){F(x+10+i*23,y+14,12,18,'#8ab0d0');F(x+10+i*23,y+14,12,2,'#f4eedc')}F(GW/2-14,y+30,28,32,'#7a4a2a');F(GW/2-12,y+32,24,30,'#8a5a30');solid(x,y,w,h);item(title||'Харш','Харшийн арын хаалга — ✋ дотогш орох',GW/2-20,y+28,40,36);ITEMS[ITEMS.length-1].act='gin'}
+   else if(z.k=='terrace'){F(x,y,w,h,'#f2ece0');for(let i=0;i<w;i+=12)for(let j=0;j<h;j+=12)if((i+j)/12%2<1)F(x+i,y+j,12,12,'#e2d8c4');F(x,y,w,3,'#d8ccb4');for(let i=x;i<x+w;i+=10){F(i,y-6,3,6,'#f4f0e8')}F(x,y-7,w,2,'#e8e0d0');
+    for(const tx of[x+40,x+w-40]){E(tx,y+22,16,16,'rgba(0,0,0,.12)');E(tx,y+14,18,10,fl[0]);for(let a=0;a<6;a++){c.fillStyle=a%2?fl[2]:fl[0];c.beginPath();c.moveTo(tx,y+14);c.arc(tx,y+14,18,a*Math.PI/3,(a+1)*Math.PI/3);c.fill()}F(tx-1,y+14,2,12,'#8a6a3a');E(tx,y+28,8,4,'#f4f0e8');solid(tx-8,y+24,16,8)}
+    item('Тагт','Шүхэртэй ширээнүүд. ✋ амрах',x,y,w,h);ITEMS[ITEMS.length-1].act='grest'}
+   else if(z.k=='fountain'){const r=z.r;E(x,y,r+8,(r+8)*.62,'#d8d0c0');E(x,y,r,r*.6,'#5a9ad0');E(x,y-2,r*.7,r*.4,'#7ab8e8');E(x,y-6,8,6,'#e8e0d0');F(x-2,y-22,4,16,'#e8e0d0');E(x,y-24,7,3,'#f4f0e8');for(let k=0;k<6;k++){const a=k*Math.PI/3;c.strokeStyle='rgba(220,240,255,.85)';c.lineWidth=1;c.beginPath();c.moveTo(x,y-24);c.quadraticCurveTo(x+Math.cos(a)*10,y-34,x+Math.cos(a)*18,y-6+Math.sin(a)*6);c.stroke()}SPK.push([x,y-26,'#fff']);solid(x-r,y-r*.6,r*2,r*1.2);item('Усан оргилуур','Зоос шидэж хүслээ шивнэ. ✋',x-r,y-r*.6,r*2,r*1.2+8);ITEMS[ITEMS.length-1].act='gwish'}
+   else if(z.k=='parterre'){F(x,y,w,h,'#2f6a30');F(x+3,y+3,w-6,h-6,'#7ab860');const v=z.v;c.strokeStyle='#2f6a30';c.lineWidth=3;if(v==0){c.beginPath();c.ellipse(x+w/2,y+h/2,w*.32,h*.3,0,0,7);c.stroke();c.beginPath();c.moveTo(x+6,y+6);c.lineTo(x+w-6,y+h-6);c.moveTo(x+w-6,y+6);c.lineTo(x+6,y+h-6);c.stroke()}else if(v==1){for(let k=1;k<4;k++){c.strokeRect(x+k*8,y+k*7,w-k*16,h-k*14)}}else{for(let k=0;k<5;k++){c.beginPath();c.arc(x+8+k*(w-16)/4,y+h/2,8,0,7);c.stroke()}}
+    for(let i=0;i<40;i++)E(x+8+(i*17.3)%(w-16),y+8+(i*11.7)%(h-16),1.6,1.6,fl[i%3]);E(x+w/2,y+h/2,5,5,'#3f7a35');solid(x,y,w,h);item('Хээтэй цэцгийн мандал','Тайрсан бутаар хүрээлсэн цэцгийн мандал.',x,y,w,h)}
+   else if(z.k=='rose'){E(x+w/2,y+h/2,w/2-4,h/2-6,'#5a9a4a');for(let i=0;i<70;i++){const a=i*.4,r=(w/2-12)*(.55+.4*((i*7)%10)/10);E(x+w/2+Math.cos(a)*r,y+h/2+Math.sin(a)*r*.75,2.4,2.2,i%2?fl[0]:fl[1])}E(x+w/2,y+h/2,12,8,'#d8d0c0');E(x+w/2,y+h/2,8,5,'#5a9ad0');for(const a of[0,1.57,3.14,4.71]){const ax=x+w/2+Math.cos(a)*(w/2-14),ay=y+h/2+Math.sin(a)*(h/2-16);c.strokeStyle='#f4f0e8';c.lineWidth=2;c.beginPath();c.arc(ax,ay,7,Math.PI,0);c.stroke();E(ax-6,ay-2,2,2,fl[0]);E(ax+6,ay-2,2,2,fl[0])}
+    item('Сарнайн цэцэрлэг','Нуман хаалгатай сарнайн цэцэрлэг. ✋ сарнай таслах',x,y,w,h);ITEMS[ITEMS.length-1].act='grose'}
+   else if(z.k=='tea'){F(x+w/2-30,y+h/2-6,60,40,'#f2ece0');c.fillStyle=fl[0];c.beginPath();c.moveTo(x+w/2-36,y+h/2-4);c.lineTo(x+w/2,y+h/2-30);c.lineTo(x+w/2+36,y+h/2-4);c.fill();for(let k=-3;k<3;k++){c.fillStyle='#ffffff';c.beginPath();c.moveTo(x+w/2+k*12,y+h/2-4);c.lineTo(x+w/2,y+h/2-30);c.lineTo(x+w/2+k*12+6,y+h/2-4);c.fill()}F(x+w/2-34,y+h/2-6,4,40,'#f4f0e8');F(x+w/2+30,y+h/2-6,4,40,'#f4f0e8');E(x+w/2,y+h/2+16,12,7,'#ffffff');E(x+w/2,y+h/2+14,3,2,fl[1]);
+    for(let i=0;i<24;i++)E(x+6+(i*19)%(w-12),y+h-8-(i%3)*4,2,2,fl[i%3]);solid(x+w/2-30,y+h/2-6,60,32);item('Цайны асар','Судалтай даавуун асар. ✋ цай уух',x+w/2-36,y+h/2-30,72,72);ITEMS[ITEMS.length-1].act='gtea'}
+   else if(z.k=='pond'){E(x+w/2,y+h/2,w/2-6,h/2-10,'#3f7ab0');E(x+w/2-8,y+h/2-6,w/2-20,h/2-20,'#5a9ad0');for(let i=0;i<9;i++){const px=x+20+(i*29)%(w-40),py=y+20+(i*17)%(h-40);E(px,py,6,4,'#4f8a46');E(px+2,py-1,2,1.6,fl[1])}c.fillStyle='#a8703a';c.fillRect(x+w/2-6,y+h-26,12,22);for(let k=0;k<5;k++)F(x+w/2-6,y+h-26+k*5,12,1,'#7a4a20');solid(x+8,y+10,w-16,h-30);item('Бадамлянхуат нуур','Бадамлянхуа цэцэгтэй нуур, модон гүүр.',x,y,w,h);ITEMS[ITEMS.length-1].act='gpond'}
+   else if(z.k=='pool'){F(x+10,y+12,w-20,h-30,'#e8e0d0');F(x+16,y+18,w-32,h-42,lg(0,y+18,0,y+h-24,[[0,'#7ac8f0'],[1,'#3a90d0']]));for(let k=0;k<6;k++){c.strokeStyle='rgba(255,255,255,.5)';c.beginPath();c.moveTo(x+22,y+26+k*8);c.quadraticCurveTo(x+w/2,y+22+k*8,x+w-22,y+26+k*8);c.stroke()}F(x+w-36,y+h-16,22,12,'#ffffff');for(let k=0;k<4;k++)F(x+w-36,y+h-16+k*3,22,1,fl[0]);for(const lx of[x+14,x+34])F(lx,y+h-14,14,8,'#f4f0e8');solid(x+16,y+18,w-32,h-42);item('Усан сан','Цэнгэг устай усан сан. ✋ сэлэх',x+10,y+12,w-20,h-20);ITEMS[ITEMS.length-1].act='gswim'}
+   else if(z.k=='citrus'){for(let j=0;j<3;j++)for(let i=0;i<4;i++){const tx=x+16+i*(w-32)/3,ty=y+18+j*(h-30)/2;E(tx,ty+8,10,3,'rgba(0,0,0,.15)');F(tx-1,ty,2,8,'#6a4a2a');E(tx,ty-4,10,9,'#3f8a3a');E(tx-2,ty-6,7,6,'#5aa84a');for(let k=0;k<4;k++)E(tx-5+k*3,ty-6+(k%2)*5,1.8,1.8,'#f0a020');solid(tx-2,ty,4,6)}item('Жүржийн төгөл','Жүржийн мод. ✋ жүрж түүх',x,y,w,h);ITEMS[ITEMS.length-1].act='gfruit'}
+   else if(z.k=='kitchen'){F(x+6,y+6,w-12,h-12,'#8a6a40');for(let j=0;j<6;j++){F(x+10,y+12+j*(h-24)/6,w-20,6,'#6a4a2a');for(let i=0;i<(w-20)/7;i++)E(x+13+i*7,y+15+j*(h-24)/6,2.6,2.2,j%2?'#5aa84a':'#7ac050')}item('Ногооны талбай','Байцаа, лууван, ургамлын эгнээ. ✋ ургац хураах',x,y,w,h);ITEMS[ITEMS.length-1].act='gveg'}
+   else if(z.k=='orchid'){F(x+w/2-40,y+6,80,h-14,'rgba(200,230,240,.85)');c.strokeStyle='#f4f0e8';c.lineWidth=1;for(let i=0;i<=8;i++){c.beginPath();c.moveTo(x+w/2-40+i*10,y+6);c.lineTo(x+w/2-40+i*10,y+h-8);c.stroke()}for(let j=0;j<4;j++){c.beginPath();c.moveTo(x+w/2-40,y+6+j*(h-14)/3);c.lineTo(x+w/2+40,y+6+j*(h-14)/3);c.stroke()}c.fillStyle='#f4f0e8';c.beginPath();c.moveTo(x+w/2-42,y+8);c.lineTo(x+w/2,y-4);c.lineTo(x+w/2+42,y+8);c.fill();for(let i=0;i<14;i++)E(x+w/2-34+(i*11)%68,y+14+(i*7)%(h-26),2.2,2.2,i%2?'#f2a8c8':'#ffffff');solid(x+w/2-40,y+6,80,h-18);item('Цахирмаа цэцгийн хүлэмж','Шилэн хүлэмж. ✋ цахирмаа авах',x+w/2-40,y+2,80,h);ITEMS[ITEMS.length-1].act='gorch'}
+   else if(z.k=='croquet'){F(x+8,y+6,w-16,h-12,'#7ac060');c.strokeStyle='#ffffff';c.lineWidth=1;c.strokeRect(x+12,y+10,w-24,h-20);for(let i=0;i<4;i++){c.beginPath();c.arc(x+30+i*(w-60)/3,y+h/2,4,Math.PI,0);c.stroke()}for(const [bx,col] of[[x+20,'#d83a3a'],[x+w-26,'#3a6ad8'],[x+w/2,'#f0c030']])E(bx,y+h-16,2.6,2.6,col);item('Крокетын зүлэг','Крокет тоглох зүлэг. ✋ тоглох',x,y,w,h);ITEMS[ITEMS.length-1].act='gcroq'}
+   else if(z.k=='gazebo'){E(x+w/2,y+h/2+8,30,14,'#e8e0d0');c.fillStyle='rgba(200,230,240,.7)';c.beginPath();c.arc(x+w/2,y+h/2,24,Math.PI,0);c.fill();c.strokeStyle='#f4f0e8';c.lineWidth=2;c.stroke();for(let k=0;k<5;k++){c.beginPath();c.moveTo(x+w/2-24+k*12,y+h/2);c.lineTo(x+w/2,y+h/2-24);c.stroke()}for(const px of[x+w/2-24,x+w/2-8,x+w/2+8,x+w/2+24])F(px-1,y+h/2,2,14,'#f4f0e8');E(x+w/2,y+h/2-26,3,3,'#d4a640');solid(x+w/2-24,y+h/2,48,12);item('Бөмбөгөр асар','Шилэн бөмбөгөр асар. ✋ амрах',x+w/2-30,y+h/2-26,60,50);ITEMS[ITEMS.length-1].act='grest'}
+   else if(z.k=='gate'){F(x-26,y-14,6,14,'#e8e0d0');F(x+20,y-14,6,14,'#e8e0d0');E(x-23,y-16,4,3,'#d4a640');E(x+23,y-16,4,3,'#d4a640')}}
+  /* benches, statues, lamps along the axis */
+  for(const yy of[120,GH-150])for(const s of[-1,1]){F(GW/2+s*30-8,yy,16,5,'#8a5a30');F(GW/2+s*30-8,yy-3,16,2,'#6a4220');solid(GW/2+s*30-8,yy-3,16,8)}
+  for(const s of[-1,1]){const sx=GW/2+s*60,sy=GH/2-60;F(sx-5,sy,10,10,'#d8d0c0');E(sx,sy-6,4,7,'#f4f0e8');E(sx,sy-14,3,3,'#f4f0e8');solid(sx-5,sy,10,10)}
+  item('🗺 Цэцэрлэгийн зураг','Эдлэнгийн газрын зургийг харах ✋',GW/2+28,GH-30,30,14);ITEMS[ITEMS.length-1].act='gmap';
+  for(const lx of[GW/2-24,GW/2+24])for(let ly=120;ly<GH-140;ly+=70)LIGHTS.push({x:lx,y:ly,r:22})
+ },{hq:1,title:(title||'Эдлэн')+' · цэцэрлэг',reg:cur&&cur.reg,start:{x:GW/2,y:GH-140},noEnrich:0});
+ sc.garden=1;sc.gkey=key;sc.gtitle=title;
+ addN(sc,GW/2+60,GH/2+60,'Цэцэрлэгч','Basil',['Сарнайнууд энэ жил сайхан цэцэглэлээ.','Усан оргилуурын усыг өглөө бүр цэвэрлэдэг.'],'adv');
+ if(R0(key)<.7)addN(sc,GW/2-80,GH/2-40,'Хатагтай','Odile',['Цэцэрлэгээр зугаалах ямар сайхан.'],'lord');
+ return sc}
+const R0=k=>(h32('g2'+k)%100)/100;
+/* ---------- entering and leaving ---------- */
+let GRET=null;
+ACTS.garden=it=>{const key=(cur.k||'').replace(/\d+$/,'');GRET={k:cur.k,x:P.x,y:P.y};const t=it.gt||'Эдлэн';goTo('gd:'+key,()=>mkGarden(key,t),{x:GW/2,y:GH-140})};
+ACTS.gin=()=>{if(GRET&&SCN[GRET.k])return goTo(GRET.k,null,{x:GRET.x,y:GRET.y});exitB()};
+/* a garden door in every manor and palace (ground floor) */
+function gardenDoor(sc){if(!sc||!sc.in||sc._gd||!/шилтгээн|ордон|эдлэн|харш|овог/i.test(sc.k||'')||!/0$/.test(sc.k)||/Миний/.test(sc.k))return;sc._gd=1;const st=sc.start||{x:sc.W/2,y:sc.H-30};const t=(sc.title||'').split(' · ')[0];
+ sc.items.push({n:'🌳 Арын цэцэрлэг рүү гарах',t:'Эдлэнгийн цэцэрлэг — ✋',x:Math.max(8,st.x-70),y:st.y-14,w:40,h:22,act:'garden',gt:t})}
+{const _ss=setScene;setScene=function(sc){try{gardenDoor(sc)}catch(e){}return _ss.apply(this,arguments)}}
+/* ---------- things to do in the garden ---------- */
+function gOnce(k){ME.gday=ME.gday||{};const kk=(cur.gkey||'')+'|'+k;if(ME.gday[kk]===ME.day)return 0;ME.gday[kk]=ME.day;return 1}
+ACTS.gwish=()=>{if(ME.coins<1)return say2('Зоос алга');ME.coins-=1;const ok=gOnce('wish')&&Math.random()<.35;if(ok){ME.star+=1;say2('✨ Хүсэл чинь сонсогдлоо! ★+1')}else say2('🪙 Зоос усанд живлээ… хүслээ шивнэлээ');hud();save()};
+ACTS.grose=()=>{if(!gOnce('rose'))return say2('🌹 Өнөөдөр сарнай тасалсан');ME.inv['Сарнай']=(ME.inv['Сарнай']||0)+3;say2('🌹 Сарнай ×3 — бэлэг өгөхөд тохиромжтой');save()};
+ACTS.gtea=()=>{ME.hp=Math.min(hpMax(),(ME.hp||0)+30);ME.alc=0;say2('🫖 Цайны асарт амттай цай уулаа. Эрүүл мэнд сэргэв');hud();save()};
+ACTS.grest=()=>{ME.hp=Math.min(hpMax(),(ME.hp||0)+15);say2('☀ Сүүдэрт сууж амарлаа');hud()};
+ACTS.gpond=()=>say2('🪷 Бадамлянхуа цэцгийн дунд мэлхий үсэрлээ');
+ACTS.gswim=()=>{if(!gOnce('swim'))return say2('🏊 Өнөөдөр сэлсэн');playGame({n:'🏊 Сэлэлт',g:'tap',d:'Хурдан дарж сэлээрэй!'},(j,ok)=>{ME.hp=hpMax();if(ok)ME.star+=.5;ui('<h2>🏊 Сэллээ</h2><p>Сэрүүн усанд сэлээд бүх хүч тэнхээ сэргэлээ.'+(ok?' ★+0.5':'')+'</p><button data-a="close">Хаах</button>');hud();save()})};
+ACTS.gfruit=()=>{if(!gOnce('fruit'))return say2('🍊 Өнөөдөр түүсэн');ME.inv['Жүрж']=(ME.inv['Жүрж']||0)+4;say2('🍊 Жүрж ×4');save()};
+ACTS.gveg=()=>{if(!gOnce('veg'))return say2('🥕 Өнөөдөр хураасан');ME.inv['Ногоо']=(ME.inv['Ногоо']||0)+3;say2('🥕 Ногоо ×3');save()};
+ACTS.gorch=()=>{if(!gOnce('orch'))return say2('🌸 Өнөөдөр авсан');ME.inv['Цахирмаа цэцэг']=(ME.inv['Цахирмаа цэцэг']||0)+1;say2('🌸 Цахирмаа цэцэг ×1');save()};
+ACTS.gcroq=()=>{if(!gOnce('croq'))return say2('🏑 Өнөөдөр тоглосон');playGame({n:'🏑 Крокет',g:'aim',d:'Бөмбөгийг нуман хаалгаар оруул!'},(j,ok)=>{if(ok){ME.star+=1;ME.coins+=40}ui('<h2>🏑 Крокет</h2><p>'+(ok?'Сайн цохилт! Хаалгаар орууллаа. ★+1 💰+40':'Бөмбөг хажуугаар өнгөрлөө.')+'</p><button data-a="close">Хаах</button>');hud();save()})};
+ACTS.gmap=()=>openGardenMap(cur.gkey,cur.gtitle);
+/* ---------- the painted estate map ---------- */
+const GMC={};
+function openGardenMap(key,title){if(!GMC[key]){const b=document.createElement('canvas');b.width=GW;b.height=GH+40;paintGardenMap(b.getContext('2d'),gLayout(key),title||'Эдлэн');GMC[key]=b}
+ ui('<h2>🗺 '+esc(title||'Эдлэн')+'</h2><canvas id="gmc" width="'+GW+'" height="'+(GH+40)+'" style="width:100%;display:block;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.4)"></canvas><button data-a="close">Хаах</button>');try{$('gmc').getContext('2d').drawImage(GMC[key],0,0)}catch(e){}}
+function paintGardenMap(c,L,title){const fl=L.flower,W2=GW,H2=GH+40,oy=34;
+ const E=(x,y,rx,ry,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill()},lg=(x0,y0,x1,y1,st)=>{const g=c.createLinearGradient(x0,y0,x1,y1);st.forEach(s=>g.addColorStop(s[0],s[1]));return g},ink='rgba(60,50,30,.6)';
+ const bush=(x,y,r,col)=>{E(x+1.5,y+2,r,r*.9,'rgba(30,50,20,.3)');E(x,y,r,r*.9,col||'#4f8a46');E(x-r*.3,y-r*.3,r*.55,r*.45,'rgba(200,230,160,.35)')};
+ c.fillStyle='#f2ead4';c.fillRect(0,0,W2,H2);c.save();c.translate(0,oy);
+ c.fillStyle=lg(0,0,0,GH,[[0,'#8ab86a'],[1,'#a2c880']]);c.fillRect(6,0,GW-12,GH-6);
+ for(let i=0;i<70;i++){const t=i/70;bush(10+t*(GW-20),8+Math.sin(i)*3,9+(i%3)*2,i%4?'#3f7a3a':'#5a9a4a');bush(10+t*(GW-20),GH-12+Math.cos(i)*3,8+(i%3)*2,i%5?'#3f7a3a':'#e8a0b8')}
+ for(let i=0;i<40;i++){const t=i/40;bush(10+Math.sin(i)*3,10+t*(GH-20),9+(i%3)*2,i%3?'#3f7a3a':'#f4f0f0');bush(GW-10+Math.cos(i)*3,10+t*(GH-20),9+(i%3)*2,i%4?'#3f7a3a':'#f2c8d8')}
+ const walk=(x,y,w,h)=>{c.fillStyle='#e8dcc0';c.fillRect(x,y,w,h);c.strokeStyle='rgba(150,130,90,.35)';c.strokeRect(x,y,w,h)};
+ walk(GW/2-14,8,28,GH-16);walk(20,GH/2-24,GW-40,20);walk(20,88,GW-40,8);walk(20,GH-128,GW-40,10);walk(158,88,8,GH-216);walk(GW-166,88,8,GH-216);
+ const label=(t,x,y)=>{c.font='italic 10px Georgia, serif';const w=c.measureText(t).width+12;c.fillStyle='rgba(250,245,230,.92)';c.fillRect(x-w/2,y-8,w,14);c.strokeStyle='#8a7a5a';c.lineWidth=.8;c.strokeRect(x-w/2,y-8,w,14);c.fillStyle='#3a2e1e';c.textAlign='center';c.fillText(t,x,y+2)};
+ for(const z of L){const {x,y,w,h}=z;
+  if(z.k=='house'){c.fillStyle='#4a6a5a';c.beginPath();c.moveTo(x-6,y+18);c.lineTo(x+20,y-14);c.lineTo(x+w-20,y-14);c.lineTo(x+w+6,y+18);c.fill();c.fillStyle='#f4eee0';c.fillRect(x,y+16,w,h-14);for(let i=0;i<9;i++){c.fillStyle='#7a9ab8';c.fillRect(x+10+i*23,y+24,10,14);c.fillStyle=i%2?fl[0]:'#ffffff';c.fillRect(x+8+i*23,y+22,14,3)}c.fillStyle='#6a4a2a';c.fillRect(GW/2-10,y+38,20,24);c.strokeStyle=ink;c.strokeRect(x,y+16,w,h-14);label('Харш',GW/2,y+6)}
+  else if(z.k=='terrace'){c.fillStyle='#f4eee0';c.fillRect(x,y,w,h);c.strokeStyle='#c8b898';c.strokeRect(x,y,w,h);for(let i=x;i<x+w;i+=8){c.fillStyle='#ffffff';c.fillRect(i,y-5,3,5)}for(const tx of[x+40,x+w-40]){for(let a=0;a<8;a++){c.fillStyle=a%2?'#ffffff':fl[0];c.beginPath();c.moveTo(tx,y+18);c.arc(tx,y+18,16,a*Math.PI/4,(a+1)*Math.PI/4);c.fill()}}label('Тагт',GW/2,y+h/2+4)}
+  else if(z.k=='fountain'){E(x,y,z.r+10,z.r+6,'#d8d0c0');E(x,y,z.r,z.r*.8,lg(x-z.r,0,x+z.r,0,[[0,'#5a9ad0'],[1,'#9ad0f0']]));E(x,y,6,6,'#f4f0e8');label('Усан оргилуур',x,y+z.r+12)}
+  else if(z.k=='parterre'){c.fillStyle='#3f7a3a';c.fillRect(x,y,w,h);c.fillStyle='#8ac070';c.fillRect(x+3,y+3,w-6,h-6);c.strokeStyle='#3f7a3a';c.lineWidth=3;c.beginPath();c.ellipse(x+w/2,y+h/2,w*.3,h*.28,0,0,7);c.stroke();for(let i=0;i<30;i++)E(x+8+(i*17.3)%(w-16),y+8+(i*11.7)%(h-16),1.8,1.8,fl[i%3]);bush(x+w/2,y+h/2,5,'#2f6a30')}
+  else if(z.k=='rose'){for(let i=0;i<60;i++){const a=i*.35,r=w/2-8;bush(x+w/2+Math.cos(a)*r*.9,y+h/2+Math.sin(a)*r*.65,5,i%3?fl[0]:fl[1])}E(x+w/2,y+h/2,14,10,'#d8d0c0');E(x+w/2,y+h/2,9,6,'#7ab8e8');label('Сарнайн цэцэрлэг',x+w/2,y+h/2+28)}
+  else if(z.k=='tea'){c.fillStyle='#f2ece0';c.fillRect(x+w/2-30,y+h/2-4,60,34);for(let k=0;k<8;k++){c.fillStyle=k%2?'#ffffff':fl[0];c.beginPath();c.moveTo(x+w/2-36+k*9,y+h/2-4);c.lineTo(x+w/2,y+h/2-32);c.lineTo(x+w/2-27+k*9,y+h/2-4);c.fill()}E(x+w/2,y+h/2+14,10,6,'#ffffff');label('Цайны асар',x+w/2,y+h-4)}
+  else if(z.k=='pond'){E(x+w/2,y+h/2,w/2-6,h/2-10,lg(x,0,x+w,0,[[0,'#4a8ac0'],[1,'#8ac4e8']]));for(let i=0;i<10;i++){const px=x+20+(i*29)%(w-40),py=y+20+(i*17)%(h-40);E(px,py,6,4,'#4f8a46');E(px+2,py-1,2,1.6,'#f2a8c8')}c.fillStyle='#a8703a';c.fillRect(x+w/2-6,y+h-28,12,22);label('Бадамлянхуат нуур',x+w/2,y+12)}
+  else if(z.k=='pool'){c.fillStyle='#f4eee0';c.fillRect(x+10,y+12,w-20,h-28);c.fillStyle=lg(0,y+18,0,y+h-22,[[0,'#8ad0f4'],[1,'#3a90d0']]);c.fillRect(x+16,y+18,w-32,h-40);c.strokeStyle='rgba(255,255,255,.6)';for(let k=0;k<5;k++){c.beginPath();c.moveTo(x+22,y+26+k*8);c.quadraticCurveTo(x+w/2,y+22+k*8,x+w-22,y+26+k*8);c.stroke()}c.fillStyle=fl[0];c.fillRect(x+w-38,y+h-16,24,12);label('Усан сан',x+w/2,y+h/2)}
+  else if(z.k=='citrus'){for(let j=0;j<3;j++)for(let i=0;i<4;i++){const tx=x+16+i*(w-32)/3,ty=y+16+j*(h-28)/2;bush(tx,ty,9,'#3f8a3a');for(let k=0;k<4;k++)E(tx-5+k*3,ty-3+(k%2)*5,1.8,1.8,'#f0a020')}label('Жүржийн төгөл',x+w/2,y+h-2)}
+  else if(z.k=='kitchen'){c.fillStyle='#9a7a50';c.fillRect(x+6,y+6,w-12,h-12);for(let j=0;j<6;j++){c.fillStyle='#6a4a2a';c.fillRect(x+10,y+12+j*(h-24)/6,w-20,6);for(let i=0;i<(w-20)/7;i++)E(x+13+i*7,y+15+j*(h-24)/6,2.6,2.2,j%2?'#5aa84a':'#7ac050')}label('Ногооны талбай',x+w/2,y+h/2)}
+  else if(z.k=='orchid'){c.fillStyle='rgba(210,235,245,.95)';c.fillRect(x+w/2-40,y+6,80,h-14);c.strokeStyle='#ffffff';for(let i=0;i<=8;i++){c.beginPath();c.moveTo(x+w/2-40+i*10,y+6);c.lineTo(x+w/2-40+i*10,y+h-8);c.stroke()}c.fillStyle='#ffffff';c.beginPath();c.moveTo(x+w/2-44,y+8);c.lineTo(x+w/2,y-6);c.lineTo(x+w/2+44,y+8);c.fill();for(let i=0;i<10;i++)E(x+w/2-30+(i*11)%60,y+18+(i*7)%(h-30),2.2,2.2,'#f2a8c8');label('Цахирмаа хүлэмж',x+w/2,y+h+4)}
+  else if(z.k=='croquet'){c.fillStyle='#8ac870';c.fillRect(x+8,y+6,w-16,h-12);c.strokeStyle='#ffffff';c.strokeRect(x+12,y+10,w-24,h-20);label('Крокетын зүлэг',x+w/2,y+h/2+4)}
+  else if(z.k=='gazebo'){E(x+w/2,y+h/2+6,30,14,'#e8e0d0');c.fillStyle='rgba(210,235,245,.9)';c.beginPath();c.arc(x+w/2,y+h/2,24,Math.PI,0);c.fill();c.strokeStyle='#ffffff';c.lineWidth=2;c.stroke();c.lineWidth=1;label('Бөмбөгөр асар',x+w/2,y+h-2)}
+  else if(z.k=='gate'){c.fillStyle='#e8e0d0';c.fillRect(x-28,y-16,8,16);c.fillRect(x+20,y-16,8,16);c.strokeStyle='#2a2a2a';for(let k=-18;k<=18;k+=4){c.beginPath();c.moveTo(x+k,y-2);c.lineTo(x+k,y-14);c.stroke()}}}
+ for(let i=0;i<10;i++){bush(GW/2-26,110+i*26,4,'#2f6a30');bush(GW/2+26,110+i*26,4,'#2f6a30')}
+ c.restore();
+ /* paper, frame, title */
+ c.fillStyle='rgba(120,90,40,.06)';for(let i=0;i<4000;i++)c.fillRect((i*97.3)%W2,(i*53.7+i*i*.013)%H2,2,1);
+ c.strokeStyle='#5a4a32';c.lineWidth=2;c.strokeRect(4,oy-2,W2-8,GH+2);c.fillStyle='#3a2e1e';c.font='italic 20px Georgia, serif';c.textAlign='center';c.fillText(title,W2/2,24)}
+
 </script>
 <script>
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")==0)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
