@@ -1331,14 +1331,14 @@ const Q=3,FRM=[1,0,2,0],SPW=40,SPH=62,OX=5,OY=12,SPC=new Map(),EYES=['#2c2236','
 const mkcv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 /* ---- hi-res people: 30x48 grid per figure, 4 directions, 3 walk poses, bow ---- */
 function sprBmp(p,dir,fr,bow){
- const key=[dir,fr,bow?1:0,p.s,p.h,p.t,p.b,p.v,p.ap,p.cape,p.hat,p.hc,p.gold?1:0,p.col,p.belt,p.jewel,p.fem?1:0,p.hs,p.eye].join('|');
+ const key=[dir,fr,bow?1:0,p.s,p.h,p.t,p.b,p.v,p.ap,p.cape,p.hat,p.hc,p.gold?1:0,p.col,p.belt,p.jewel,p.fem?1:0,p.hs,p.eye,p.sh].join('|');
  let out=SPC.get(key);if(out)return out;if(SPC.size>700)SPC.clear();
  const bc=mkcv(SPW,SPH),c=bc.getContext('2d');
  const mir=dir==3,side=dir>=2,back=dir==1;
  const P=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(OX+(mir?30-x-w:x),OY+y,w,h)};
  const s=p.s||'#f0c8a0',sL=shade(s,14),sD=shade(s,-30),sDD=shade(s,-54),hc=p.h||'#4a2c18',hL=shade(hc,34),hD=shade(hc,-32),hDD=shade(hc,-54),
   tp=p.t||'#3a7ab8',tL=shade(tp,24),tD=shade(tp,-30),tDD=shade(tp,-54),bt=p.b||shade(tp,-55),bL=shade(bt,22),bD=shade(bt,-26),
-  boot='#4a2c1a',bootL='#7a5232',bootD='#22140c',fem=!!p.fem,gold=!!p.gold,GO='#e8c46a',GOD='#a8822a',belt=p.belt||'#4a2c18',eyeC=p.eye||'#2c2236',
+  boot=p.sh||'#4a2c1a',bootL=p.sh?shade(p.sh,30):'#7a5232',bootD=p.sh?shade(p.sh,-34):'#22140c',fem=!!p.fem,gold=!!p.gold,GO='#e8c46a',GOD='#a8822a',belt=p.belt||'#4a2c18',eyeC=p.eye||'#2c2236',
   col=p.col||'#f4f1e8',hs=p.hs==null?0:p.hs,hat=p.hat,hcc=p.hc||tp,st=fr,by=st?1:0,hy=bow?7:0,ty=bow?4:0,lash='#241422';
  const Ph=(x,y,w,h,cc)=>P(x,y+hy,w,h,cc);
  /* ---- cape (behind) ---- */
@@ -7676,6 +7676,147 @@ roomLux=function(r,ry,rh){if(typeof RNOPACK!='undefined'&&RNOPACK)return;if(/kit
   else if(style=='oval'){zE(cx,cy,Math.min(r.w*.3,62)+1.4,Math.min(rh*.24,30)+1.4,pal.cb);zE(cx,cy,Math.min(r.w*.3,62),Math.min(rh*.24,30),pal.car);zE(cx,cy,Math.min(r.w*.18,36),Math.min(rh*.14,18),pal.m2);zE(cx,cy,Math.min(r.w*.08,14),Math.min(rh*.06,7),pal.cb)}
   else{const rw=Math.min(28,r.w*.22);zF(cx-rw/2-1,ry+8,rw+2,rh-16,pal.cb);zF(cx-rw/2,ry+8,rw,rh-16,pal.car);for(let yy=ry+14;yy<ry+rh-10;yy+=10)zP([cx,yy,cx+3,yy+3,cx,yy+6,cx-3,yy+3],pal.m2)}}
  if(r.w>80)obChand(r.x+r.w/2,ry-24,ry+5,.85)}catch(e){}};
+
+/* ===== ENGINE 65: the dark side — burglary, kidnapping for ransom, ШШҮ chases, trial and the gallows ===== */
+const CRIME={
+ loot:[['Алтан бөгж',120],['Мөнгөн аяга',80],['Сувдан зүүлт',220],['Үнэт чулуу',260],['Алтан цаг',180],['Торгон ороолт',45],['Мөнгөн лааны суурь',90],['Хуучин захидал',12],['Шүрэн энгэрийн зүүлт',150],['Алтан хайрцаг',300]],
+ noSteal:/цонх|хаалга|шат|лааны суурь|болор|унжлагат|ургамал|цахирмаа|далдуу|бөмбөрцөг|багана|цаг|зураг|хөрөг|задгай зуух|шаазан зуух/i,
+ lvl:['Шинэхэн','Халаасны хулгайч','Шургуулгын хулгайч','Шөнийн сүүдэр','Мэргэжлийн хулгайч','Сүүдрийн эзэн']};
+const isLoot=n=>CRIME.loot.some(l=>l[0]==n);
+const thfLv=()=>Math.min(5,Math.floor((ME.thfX||0)/4));
+const nightNow2=()=>clock>=21||clock<5;
+function placeKind(k){k=k||'';return /Либертиа/.test(k)?'queen':/шилтгээн|ордон/.test(k)?'palace':/эдлэн|харш|овог/.test(k)?'estate':'house'}
+function witnesses(r){return (cur&&cur.npcs||[]).filter(n=>n.alive!==0&&!n.chs&&!n.animal&&!n.kid&&!n.foe&&Math.hypot(n.x-P.x,n.y-P.y)<(r||110))}
+function addHeat(v,why){ME.heat=Math.min(100,(ME.heat||0)+v);ME.crimes=ME.crimes||[];ME.crimes.push({d:ME.day,w:why,v});if(ME.crimes.length>20)ME.crimes.shift();hud();save()}
+/* ---------- burglary from the painted room view ---------- */
+let RVS=null;
+openRoomView=function(k,title,seed){const type=k=='nbed'||k=='vbed'?'bed':k;const R=rvPaint2(type,seed||k,title||RVT[k]||'');RVS={seed:seed||k,title:title||RVT[k]||'',spot:null};
+ const own=/Миний|land:/.test(cur&&cur.k||'');
+ ui('<h2>🖼 '+esc(RVS.title)+'</h2><canvas id="rvc" width="720" height="460" style="width:100%;display:block;margin:0 auto 6px;border-radius:3px;box-shadow:0 2px 10px rgba(0,0,0,.45);cursor:pointer"></canvas><div class="sbub" id="rvt">Тавилга дээр дарж тайлбарыг нь уншаарай.'+(own?'':'<br><i style="opacity:.7">Шургуулга, шүүгээ дээр дарвал нууцаар ухаж болно…</i>')+'</div><button data-a="close">Буцах</button>');
+ try{const cv=$('rvc'),c=cv.getContext('2d');c.drawImage(R.img,0,0);cv.onclick=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*720/r.width,y=(e.clientY-r.top)*460/r.height;const s=R.spots.find(q=>x>=q[0]&&x<=q[0]+q[2]&&y>=q[1]&&y<=q[1]+q[3]);RVS.spot=s;const t=$('rvt');
+  if(t){if(!s)t.innerHTML='Тавилга дээр дарж тайлбарыг нь уншаарай.';else{const key=(cur&&cur.k)+'|'+RVS.title+'|'+s[4],done=(ME.robbed||{})[key]===ME.day;t.innerHTML='<b>'+s[4]+'</b><br>'+s[5]+(!own&&!CRIME.noSteal.test(s[4])?'<br><button data-a="steal" style="margin-top:6px"'+(done?' disabled':'')+'>'+(done?'🫳 Өнөөдөр ухсан':'🫳 Нууцаар ухах')+'</button>':'')}}
+  c.drawImage(R.img,0,0);if(s){c.save();c.strokeStyle='rgba(255,236,170,.95)';c.lineWidth=3;c.setLineDash([8,5]);c.strokeRect(s[0],s[1],s[2],s[3]);c.restore()}}}catch(e){console.error(e)}};
+ACT.steal=()=>{const s=RVS&&RVS.spot;if(!s)return;const key=cur.k+'|'+RVS.title+'|'+s[4];ME.robbed=ME.robbed||{};if(ME.robbed[key]===ME.day)return;
+ const pk=placeKind(cur.k),W=witnesses(120),base={house:.12,estate:.2,palace:.32,queen:.45}[pk];let risk=base+W.length*.12-(nightNow2()?.12:0)-thfLv()*.04;risk=Math.max(.04,Math.min(.9,risk));
+ const where=RVS.title;closeUI();
+ playGame({n:'🗝 Нууцаар ухах',g:'time',d:'«'+s[4]+'» — цоожийг яг зөв мөчид онгойлго. Чимээ гаргавал баригдах магадлал өснө.'},(j,ok)=>{ME.robbed[key]=ME.day;if(!ok)risk=Math.min(.95,risk+.25);
+  const caught=Math.random()<risk;const mul={house:1,estate:1.6,palace:2.6,queen:3.5}[pk];let got='';
+  if(ok||Math.random()<.5){if(Math.random()<.55){const g=Math.round((15+Math.random()*80)*mul);ME.coins+=g;got='💰 '+g+' зоос'}else{const L=CRIME.loot[Math.floor(Math.random()*CRIME.loot.length)];ME.inv[L[0]]=(ME.inv[L[0]]||0)+1;got='💎 '+L[0]}ME.thfX=(ME.thfX||0)+1}
+  const sev={house:20,estate:30,palace:55,queen:80}[pk];
+  if(caught){addHeat(sev,pk=='queen'?'Хатан хааны ордонд хулгай хийсэн':pk=='palace'?'Ордонд хулгай хийсэн':'Айлын гэрт хулгай хийсэн');ui('<h2>🚨 Баригдлаа!</h2><p>'+(W.length?esc(W[0].nm)+' таныг харчихлаа':'Шалны банз шажигнан чимээ гарлаа')+'! «Хулгайч! ШШҮ-г дуудаарай!»</p>'+(got?'<p>Олз: '+got+'</p>':'<p>Юу ч авч амжсангүй.</p>')+'<p>🏃 ШШҮ-ийн ажилтнууд ирж байна — хурдан зугт! Барьцаалагдвал шүүхэд очно.</p><button data-a="close">Зугтах!</button>');setTimeout(()=>startChase(2+(pk=='palace'||pk=='queen'?1:0)),60)}
+  else{addHeat(Math.round(sev*.25),'Хулгай (сэжиг)');ui('<h2>🫳 Хэн ч анзаарсангүй</h2><p>«'+esc(s[4])+'»-ийг чимээгүйхэн ухлаа.</p><p>'+(got?'Олз: <b>'+got+'</b>':'Хоосон байлаа.')+'</p><p style="font-size:12px;opacity:.8">Хулгайчийн зэрэг: '+CRIME.lvl[thfLv()]+' · Сэжиг: '+(ME.heat|0)+'/100</p><button data-a="close">Хаах</button>')}hud();save()})};
+/* ---------- the ШШҮ give chase ---------- */
+let CHS=[],CHT=0,CHSC=null,CHFAR=0,CHCOOL=0;
+function startChase(n){const sc=cur;if(!sc||sc.world)return;endChase(0);CHSC=sc;CHFAR=0;CHT=0;const door=sc.in?{x:sc.door||sc.W/2,y:sc.H-12}:null;
+ for(let i=0;i<n;i++){let x,y;if(door){x=door.x+(i-n/2)*14;y=door.y}else{const a=Math.random()*6.28;x=P.x+Math.cos(a)*120;y=P.y+Math.sin(a)*90}const q=nearFree(sc,clampN(x,10,sc.W-10),clampN(y,10,sc.H-10));
+  const c={x:q[0],y:q[1],tx:q[0],ty:q[1],w:0,f:0,nm:'ШШҮ-ийн ажилтан',role:'ШШҮ-ийн ажилтан',lines:['Зогс! Хуулийн нэрээр!'],li:0,p:NPCP.guard,fix:1,alive:1,met:1,chs:1};sc.npcs.push(c);CHS.push(c)}say2('🚨 ШШҮ хөөж байна — зугт!')}
+function endChase(msg){if(CHSC)CHSC.npcs=CHSC.npcs.filter(n=>!n.chs);CHS=[];CHSC=null;if(msg)say2(msg)}
+function chaseTick(sc,dt){CHCOOL=Math.max(0,CHCOOL-dt);
+ if(CHS.length){if(sc!==CHSC){endChase(sc.world?'🌲 Хотоос гарч ШШҮ-гээс мултарлаа. Гэвч сэжиг арилаагүй.':'🚪 ШШҮ таныг алдлаа.');CHCOOL=25;return}
+  if(modalOn)return;CHT+=dt;let minD=1e9;for(const c of CHS){const dx=P.x-c.x,dy=P.y-c.y,d=Math.hypot(dx,dy);minD=Math.min(minD,d);const v=(d<60?44:40)*dt;const nx=c.x+dx/d*v,ny=c.y+dy/d*v;if(!blk(sc,nx,c.y))c.x=nx;else if(!blk(sc,c.x,c.y+v))c.y+=v;if(!blk(sc,c.x,ny))c.y=ny;c.tx=c.x;c.ty=c.y;c.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?3:2):(dy>0?0:1);c.mv=1;c.f=((c.f||0)+dt*8)%4;
+   if(d<11){endChase(0);return caughtBy()}}
+  CHFAR=minD>190?CHFAR+dt:0;if(CHFAR>6||CHT>75){endChase('💨 ШШҮ-ийнхэн таныг алдлаа. Сэжиг хэсэг хугацаанд үлдэнэ.');CHCOOL=30}return}
+ /* known faces: guards recognise someone with a high heat */
+ if((ME.heat||0)>=40&&!sc.world&&!CHCOOL&&!modalOn){const g=sc.npcs.find(n=>!n.chs&&(/харуул|ШШҮ/i.test(n.role||'')||n.p===NPCP.guard)&&Math.hypot(n.x-P.x,n.y-P.y)<55);if(g){CHCOOL=40;say2('👮 '+g.nm+': «Чамайг эрэн сурвалжилж байгаа! Зогс!»');startChase(ME.heat>=70?3:2)}}}
+{const _gt=gameTick;gameTick=function(sc,dt){const r=_gt.apply(this,arguments);try{chaseTick(sc,dt)}catch(e){}return r}}
+{const _na=npcAct;npcAct=function(n){if(n.chs)return;if(n.fence)return openFence();return _na(n)}}
+/* ---------- caught: trial ---------- */
+function caughtBy(){const h=ME.heat||0,host=ME.hostage,capital=host||h>=80||(h>=55&&(ME.conv||0)>=1);
+ const conf=Object.keys(ME.inv||{}).filter(isLoot);conf.forEach(k=>delete ME.inv[k]);
+ if(host){ME.hostage=null}
+ if(capital){ui('<h2>⚖ Шүүх хурал</h2><p>Шүүгч алх цохив: «Шүүгдэгч '+esc(ME.name||'')+' '+(host?'хүн барьцаалж золиос нэхсэн':h>=80?'Хатан хааны ордонд халдсан':'дахин дахин хулгай хийсэн')+' хүнд хэрэгт буруутай.»</p><p>Хууль ёсоор <b>цаазаар авах ял</b> оноолоо.</p>'+(conf.length?'<p>Хураагдсан: '+conf.map(esc).join(', ')+'</p>':'')+'<p><button data-a="mercy">🙏 Хатан хаанаас өршөөл гуйх</button></p>');ME.heat=0;save();return}
+ const days=2+Math.round(h/12)+(ME.conv||0)*2,fine=Math.min(ME.coins,Math.round(h*6));ME.coins-=fine;ME.conv=(ME.conv||0)+1;ME.heat=0;
+ arrest('Хулгайн хэрэг');try{ME.jail.left=days}catch(e){}
+ setTimeout(()=>ui('<h2>⚖ Шүүх хурал</h2><p>Хулгайн хэргээр <b>'+days+' хоног</b> хорих ял, 💰 '+fine+' торгууль.</p>'+(conf.length?'<p>Хураагдсан: '+conf.map(esc).join(', ')+'</p>':'')+'<p>Шорон цэвэрлэж ялаа эдэлнэ.</p><button data-a="close">Ойлголоо</button>'),400)}
+ACT.mercy=()=>{const ch=Math.min(.7,.2+(ME.nrank||0)*.08+Math.min(.2,(ME.star||0)/400));if(Math.random()<ch){ME.conv=(ME.conv||0)+1;ui('<h2>👑 Өршөөл</h2><p>Хатан хаан Либертиа захидлыг уншаад: «Амийг нь хэлтрүүл. Гэхдээ хуулийн өмнө хариуцлагаа хүлээг.»</p><p>Цаазын ял <b>10 хоног</b> хорих ялаар солигдлоо.</p><button data-a="mercy2">Ойлголоо</button>')}
+ else ui('<h2>⛓ Цаазын өдөр</h2><p>Өршөөлийн хүсэлт хүлээж авсангүй. Үүр цайхад Селестины талбайд бөмбөр нижигнэв…</p><button data-a="execd">…</button>')};
+ACT.mercy2=()=>{arrest('Хүнд гэмт хэрэг (өршөөгдсөн)');try{ME.jail.left=10}catch(e){}};
+ACT.execd=()=>{die();try{const h2=mod.querySelector('h2'),p=mod.querySelector('p');if(h2)h2.textContent='⚰ Цаазлагдлаа';if(p)p.textContent='Хүнд гэмт хэргийн төлөө Селестины талбайд цаазаар авахуулав. Түүх энд төгсөв.'}catch(e){}};
+/* ---------- kidnapping for ransom ---------- */
+{const _on=openNPC;openNPC=function(n){_on.apply(this,arguments);try{if(!n||n.queen||n.chs||n.kid||/харуул|ШШҮ|Хатан/i.test(n.role||'')||ME.hostage||cur.world)return;const b=document.createElement('p');b.innerHTML='<button data-a="nkid" style="opacity:.85">😈 Барьцаалж золиос нэхэх</button>';mod.insertBefore(b,mod.lastElementChild)}catch(e){}}}
+ACT.nkid=()=>{const n=NCUR;if(!n)return;ui('<h2>😈 Барьцаалах уу?</h2><p><b>'+esc(n.nm)+'</b>-г барьцаалж ар гэрээс нь золиос нэхэх гэж байна.</p><p style="font-size:12px">⚠ Энэ бол хамгийн хүнд гэмт хэрэг. Баригдвал <b>цаазаар авах ял</b> оноох боломжтой. Шөнө, хүнгүй газар илүү амжилттай.</p><button data-a="nkid2">Тийм</button> <button data-a="close">Үгүй, болилоо</button>')};
+ACT.nkid2=()=>{const n=NCUR;if(!n)return;const W=witnesses(110).filter(x=>x!==n);let risk=.18+W.length*.16-(nightNow2()?.15:0)-thfLv()*.03;risk=Math.max(.05,Math.min(.9,risk));closeUI();
+ playGame({n:'😈 Барьцаалах',g:'tap',d:'Хурдан дарж эсэргүүцлийг нь дарах!'},(j,ok)=>{if(!ok){addHeat(45,'Хүн барьцаалах гэж оролдсон');ui('<h2>🚨 Чадсангүй!</h2><p>'+esc(n.nm)+' орилон тусламж дуудлаа! ШШҮ ирж байна.</p><button data-a="close">Зугтах!</button>');setTimeout(()=>startChase(3),60);return}
+  const i=cur.npcs.indexOf(n);if(i>=0)cur.npcs.splice(i,1);const rich=/язгуур|эрхэм|гүн|хатагтай|худалдаач|банк|ноён|захирагч|lord/i.test((n.role||'')+(n.p===NPCP.lord?'lord':''));
+  ME.hostage={nm:n.nm,role:n.role||'',k:cur.k,day:ME.day,ransom:rich?rnd(900,1600):rnd(250,600),letter:0};addHeat(Math.random()<risk?70:35,'Хүн барьцаалсан');
+  if(Math.random()<risk){ui('<h2>🚨 Гэрч байсан!</h2><p>Хэн нэгэн таныг '+esc(n.nm)+'-г чирч явахыг харчихлаа. ШШҮ ирж байна!</p><button data-a="close">Зугтах!</button>');setTimeout(()=>startChase(3),60)}
+  else ui('<h2>😈 Барьцаалагдлаа</h2><p>'+esc(n.nm)+'-г хотын захын хаягдсан агуулахад нуулаа.</p><p>📖 Ном → <b>🗝 Хар ажил</b> цэснээс ар гэрт нь золиосны захидал илгээнэ үү. Нэхэх золиос: 💰'+ME.hostage.ransom+'</p><button data-a="close">Ойлголоо</button>');hud();save()})};
+/* ---------- the shadow menu ---------- */
+function openCrime(){const H=ME.hostage,h=ME.heat|0;let s='<h2>🗝 Хар ажил</h2><p>Хулгайчийн зэрэг: <b>'+CRIME.lvl[thfLv()]+'</b> · Ял шийтгэл: '+(ME.conv||0)+'</p><p>🚨 Сэжиг: <b>'+h+'</b>/100 '+(h>=70?'— ШШҮ таныг идэвхтэй эрж байна!':h>=40?'— харуулууд таныг таньж магадгүй':'— тайван')+'</p><p style="font-size:12px;opacity:.8">Сэжиг өдөр бүр 10-аар буурна. 80-аас дээш үед баригдвал цаазын ял гарч болно.</p>';
+ const L=Object.keys(ME.inv||{}).filter(k=>isLoot(k)&&ME.inv[k]>0);s+='<p>💎 Хулгайн эд: '+(L.length?L.map(k=>esc(k)+' ×'+ME.inv[k]).join(', '):'алга')+'<br><i style="font-size:12px">Хар захын наймаачин Vex шөнө хотын захад зардаг.</i></p>';
+ if(H){const wait=ME.day-H.day;s+='<div class="sbub">😈 Барьцаа: <b>'+esc(H.nm)+'</b> ('+wait+' хоног) · золиос 💰'+H.ransom+'</div>';
+  if(!H.letter)s+='<button data-a="kletter">💌 Золиосны захидал илгээх</button> ';else if(ME.day>H.letter)s+='<button data-a="kcollect">💰 Золиос авахаар очих</button> ';else s+='<p><i>Захидал илгээсэн. Маргааш золиосоо авахаар очно.</i></p>';s+='<button data-a="kfree">🕊 Суллах</button>'}
+ s+='<p><button data-a="close">Хаах</button></p>';ui(s)}
+ACT.crime=openCrime;
+ACT.kletter=()=>{const H=ME.hostage;if(!H)return;H.letter=ME.day;addHeat(5,'Золиосны захидал');openCrime();say2('💌 Захидал илгээгдлээ')};
+ACT.kcollect=()=>{const H=ME.hostage;if(!H)return;const amb=Math.min(.85,.3+(ME.heat||0)/200+((ME.day-H.day)>3?.2:0)-thfLv()*.03);closeUI();
+ playGame({n:'💰 Золиос авах',g:'time',d:'Харанхуй гудамжинд уутыг зөв мөчид шүүрэн ав!'},(j,ok)=>{if(Math.random()<(ok?amb:amb+.2)){ui('<h2>🚨 Отолт!</h2><p>Золиосны уутны оронд ШШҮ-ийн ажилтнууд хүлээж байлаа!</p><button data-a="close">Зугтах!</button>');addHeat(20,'Золиос авах гэж оролдсон');setTimeout(()=>{if(cur.world){endChase(0);caughtBy()}else startChase(4)},60);return}
+  ME.coins+=H.ransom;ME.thfX=(ME.thfX||0)+3;ui('<h2>💰 Золиос авлаа</h2><p>'+H.ransom+' зоос. '+esc(H.nm)+'-г гэрийнх нь ойролцоо суллав.</p><button data-a="close">Хаах</button>');ME.hostage=null;hud();save()})};
+ACT.kfree=()=>{const H=ME.hostage;if(!H)return;ME.hostage=null;ME.heat=Math.max(0,(ME.heat||0)-20);ui('<h2>🕊 Сулллаа</h2><p>'+esc(H.nm)+'-г гэр рүү нь явууллаа. Сэжиг бага зэрэг буурлаа.</p><button data-a="close">Хаах</button>');save()};
+{const _ob=openBook;openBook=function(){_ob.apply(this,arguments);try{const b=document.createElement('p');b.innerHTML='<button data-a="crime">🗝 Хар ажил'+((ME.heat|0)>=40?' 🚨':'')+(ME.hostage?' 😈':'')+'</button>';mod.insertBefore(b,mod.firstChild&&mod.firstChild.nextSibling||null)}catch(e){}}}
+/* heat cools down, an unpaid hostage gets found */
+{const _nd=newDay;newDay=function(){const r=_nd.apply(this,arguments);try{ME.heat=Math.max(0,(ME.heat||0)-10);const H=ME.hostage;if(H&&ME.day-H.day>=6&&!ME.jail){setTimeout(()=>{if(!modalOn){ui('<h2>🚨 ШШҮ олчихлоо</h2><p>'+esc(H.nm)+'-г нуусан агуулахыг ШШҮ олж, таныг баривчиллаа.</p><button data-a="close">…</button>');setTimeout(()=>{closeUI();caughtBy()},1600)}},500)}}catch(e){}return r}}
+/* ---------- the fence: night trader at each city's edge ---------- */
+const FENCE={celestin:1,mesopatami:1,sunset:1,monolit:1,elinthia:1};
+{const _mc=mkCity;mkCity=function(k){const sc=_mc.apply(this,arguments);try{if(FENCE[k]&&sc&&!sc.npcs.some(n=>n.fence)){const x=sc.W>700?60:40,y=(CFG2[k].cy||sc.H/2)+40;addN(sc,x,y,'Хар захын наймаачин','Vex',['Юу авчирсан бэ? Дуугүй л байгаарай.'],'adv');const n=sc.npcs[sc.npcs.length-1];n.fence=1;n.fix=1}}catch(e){}return sc}}
+function openFence(){const L=Object.keys(ME.inv||{}).filter(k=>isLoot(k)&&ME.inv[k]>0);if(!nightNow2())return say2('🧥 Vex: «Өдөр нүд олон. Шөнө ир.»');
+ ui('<h2>🧥 Хар захын наймаачин Vex</h2><p>«Гарал үүслийг нь асуухгүй. Үнийн 60%-ийг өгнө.»</p>'+(L.length?L.map(k=>{const v=Math.round(CRIME.loot.find(l=>l[0]==k)[1]*.6);return'<div class="rw"><span>'+esc(k)+' ×'+ME.inv[k]+' — 💰'+v+'</span><button data-a="fsell" data-k="'+esc(k)+'">Зарах</button></div>'}).join(''):'<p><i>Зарах юм алга.</i></p>')+'<button data-a="close">Хаах</button>')}
+ACT.fsell=d=>{const k=d.k;if(!ME.inv[k])return;const L=CRIME.loot.find(l=>l[0]==k);if(!L)return;ME.inv[k]--;if(!ME.inv[k])delete ME.inv[k];ME.coins+=Math.round(L[1]*.6);hud();save();openFence()};
+/* every house you can walk into gets a room you can look at (and rob) */
+{const _rb=rvByName;rvByName=function(sc){if(!sc||sc._rv||!sc.in)return;const k=sc.k||'';if(/шилтгээн|ордон|эдлэн|харш|овог/i.test(k))return _rb(sc);
+ if(!/гэр|Гэр|байшин|Байшин|айл/i.test(k)||/Миний|land:|jail|deep|mine|Уурхай/.test(k))return;sc._rv=1;const hv=h32(k);const type=['bed','salon','tea','library'][hv%4];
+ sc.items.push({n:'🖼 Өрөөг бүтнээр харах',t:'Айлын өрөө — зураг шиг харах.',x:sc.W/2-24,y:sc.H*.45,w:48,h:16,act:'rview',rvk:type=='bed'?'nbed':type,rvn:'Айлын өрөө'})}}
+/* ===== ENGINE 66: a real wardrobe — what you buy is what you wear (body, shoes, hat), at fair prices ===== */
+const WARD={
+ body:[
+  ['plain','Энгийн маалинган хувцас',0,0,{t:'#c8b89a',b:'#6a5a4a',v:null,ap:null,cape:null,gold:0,belt:'#5a3a1a'}],
+  ['farm','Хормогчтой ажлын хувцас',60,0,{t:'#7a8a5a',b:'#5a4a3a',ap:'#f4f1e8',cape:null,v:null,gold:0}],
+  ['wool','Ноосон өвлийн хувцас',140,2,{t:'#6a6a7a',b:'#3a3a4a',cape:'#4a4a5a',col:'#e8e0d0',v:null,ap:null,gold:0}],
+  ['hunt','Анчны ногоон хувцас',180,3,{t:'#4a6a3a',b:'#3a2a1a',cape:'#3a5a2a',belt:'#3a2412',v:null,ap:null,gold:0}],
+  ['blue','Цэнхэр торгон хувцас',260,6,{t:'#3a7ab8',b:'#2a4a7a',col:'#f4f1e8',v:'#e8e0d0',ap:null,cape:null,gold:0}],
+  ['rose','Ягаан бүсгүй даашинз',280,6,{t:'#e8a0b0',b:'#f2c4cc',col:'#fff4f0',v:null,ap:null,cape:null,gold:0},'f'],
+  ['merch','Худалдаачны хилэн хувцас',320,8,{t:'#8a2a3a',v:'#e8c46a',b:'#3a2a2a',belt:'#e8c46a',ap:null,cape:null,gold:0}],
+  ['lemon','Шар торгон даашинз',340,10,{t:'#f2d870',b:'#f8e8a8',col:'#ffffff',v:'#5a9ab8',ap:null,cape:null,gold:0},'f'],
+  ['knight','Баатрын хувцас',450,15,{t:'#8a8f9c',b:'#4a4e5a',cape:'#1c3a7a',belt:'#2a2a2a',col:'#c8ccd8',v:null,ap:null,gold:0}],
+  ['noble','Язгууртны нил ягаан хувцас',600,25,{t:'#6a2a8a',b:'#3a1a4a',v:'#e8c46a',gold:1,col:'#f4f1e8',ap:null,cape:null}],
+  ['emer','Маргад бөмбөгөр даашинз',700,30,{t:'#1f7a4a',b:'#2a8a5a',gold:1,col:'#f4e8c8',v:null,ap:null,cape:null},'f'],
+  ['navy','Шөнийн хөх фрак',700,30,{t:'#1a1e3a',b:'#2a2a3a',v:'#c8ccd8',gold:1,col:'#ffffff',ap:null,cape:null},'m'],
+  ['crim','Час улаан ёслолын хувцас',900,45,{t:'#a0141e',b:'#6a0a12',cape:'#1a1a1a',gold:1,v:null,ap:null}],
+  ['royal','Хааны ёслолын хувцас',1200,70,{t:'#e8c46a',b:'#f4ead0',cape:'#a0141e',gold:1,col:'#ffffff',v:null,ap:null}]],
+ feet:[['bdef','Энгийн гутал',0,0,{sh:null}],['leat','Арьсан гутал',30,0,{sh:'#6a4222'}],['felt','Хээтэй эсгий гутал',60,0,{sh:'#8a5a30'}],['black','Хар өндөр гутал',90,3,{sh:'#22181a'}],['red','Улаан өсгийтэй гутал',150,8,{sh:'#a03a5a'}],['white','Цагаан торгон гутал',180,12,{sh:'#f0ece4'}],['gold','Алтан гутал',260,30,{sh:'#e8c46a'}]],
+ head:[['none','Малгайгүй',0,0,{hat:null}],['cap','Даавуун малгай',25,0,{hat:'cap',hc:'#8a6a3a'}],['hood','Юүдэн',40,0,{hat:'hood',hc:'#5a6a7a'}],['wide','Өргөн хүрээтэй малгай',80,2,{hat:'wide',hc:'#3a2a2a'}],['beret','Зураачийн берет',90,4,{hat:'beret',hc:'#8a3aa8'}],['bonnet','Бүсгүйн малгай',110,4,{hat:'bonnet',hc:'#f4f1e8'}],['feather','Өдтэй малгай',180,10,{hat:'feather',hc:'#1c3a7a'}],['helm','Баатрын дуулга',240,15,{hat:'helm',hc:'#9aa0aa'}]]};
+const WSL={body:'👗 Хувцас',feet:'👢 Гутал',head:'🎩 Малгай'};
+function wInit(){ME.ward=ME.ward||{body:[],feet:[],head:[]};ME.wear=ME.wear||{};
+ /* clothes bought before keep counting: give a matching look */
+ if(ME.outfit&&!ME.wear.body&&!ME._wmig){ME._wmig=1;const m={'Энгийн ард хувцас':'plain','Ноосон өвлийн иж бүрдэл':'wool','Захиалгын хувцас':'blue','Худалдаачны хувцас':'merch','Язгууртны хувцас':'noble','Язгууртны тансаг хувцас':'crim','Хааны ёслолын хувцас':'royal','Арьсан гутал':'leat','Хээтэй эсгий гутал':'felt','Өсгийтэй гутал':'red'};const id=m[ME.outfit];if(id){const sl=WARD.body.some(w=>w[0]==id)?'body':'feet';if(!ME.ward[sl].includes(id))ME.ward[sl].push(id);ME.wear[sl]=id}}}
+const wdGet=(sl,id)=>WARD[sl].find(w=>w[0]==id);
+{const _pp=PPAL;PPAL=function(){const L=_pp.apply(this,arguments);try{wInit();for(const sl of['body','feet','head']){const id=ME.wear[sl];if(!id)continue;const w=wdGet(sl,id);if(!w)continue;for(const k in w[4]){const v=w[4][k];if(v===null)delete L[k];else L[k]=v}}
+  if(ME.dye&&ME.wear.body)L.t=ME.dye}catch(e){}return L}}
+function wOwned(sl,id){wInit();return WARD[sl].find(w=>w[0]==id)[2]==0||ME.ward[sl].includes(id)}
+function wPrev(look){try{const c=$('wpc');if(!c)return;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,c.width,c.height);x.fillStyle='#e8dcc0';x.fillRect(0,0,c.width,c.height);x.save();x.scale(3,3);for(const [d,ox] of[[0,22],[2,55],[1,88]]){const L=Object.assign({},look,{dir:d});spr(x,ox,47,L,0)}x.restore()}catch(e){}}
+let WTRY=null;
+function lookWith(sl,id){const save=Object.assign({},ME.wear);ME.wear[sl]=id;const L=PPAL();ME.wear=save;return L}
+function openWard(shop,tab){wInit();tab=tab||'body';const fem=ME.gender=='f';
+ let h='<h2>'+(shop?'🧵 Хувцасны дэлгүүр':'👗 Хувцасны шүүгээ')+'</h2><canvas id="wpc" width="330" height="150" style="display:block;width:300px;max-width:70%;height:auto;margin:0 auto 6px;border:3px solid #c8a050;border-radius:4px;image-rendering:pixelated"></canvas><p style="text-align:center">'+Object.keys(WSL).map(s=>'<button data-a="wtab" data-s="'+s+'" data-p="'+(shop?1:0)+'"'+(s==tab?' disabled':'')+'>'+WSL[s]+'</button>').join(' ')+'</p>';
+ for(const w of WARD[tab]){if(w[5]&&w[5]!=(fem?'f':'m'))continue;const own=wOwned(tab,w[0]),on=(ME.wear[tab]||(tab=='body'?'':tab=='feet'?'bdef':'none'))==w[0],lock=ME.star<w[3];
+  const sw=w[4].t||w[4].sh||w[4].hc||'#ccc';
+  if(!shop&&!own)continue;
+  h+='<div class="rw"><span><i style="display:inline-block;width:12px;height:12px;background:'+sw+';border:1px solid #888"></i> '+esc(w[1])+(w[3]&&!own?' <i>★'+w[3]+'</i>':'')+'</span>'+(own?'<b>✓</b>':'<b>💰'+w[2]+'</b>')+' <button data-a="wtry" data-s="'+tab+'" data-i="'+w[0]+'">👀</button> '+(on?'<button disabled>Өмссөн</button>':own?'<button data-a="wwear" data-s="'+tab+'" data-i="'+w[0]+'" data-p="'+(shop?1:0)+'">Өмсөх</button>':'<button data-a="wbuy" data-s="'+tab+'" data-i="'+w[0]+'"'+(lock||ME.coins<w[2]?' disabled':'')+'>'+(lock?'★'+w[3]+' хэрэгтэй':'Авах')+'</button>')+'</div>'}
+ if(shop)h+='<p style="font-size:12px;opacity:.8">👀 — өмсөж үзэх. Авсан хувцас тань үүргэвч → 👗 Хувцасны шүүгээнд үлдэнэ.</p>';
+ h+='<button data-a="close">Хаах</button>';ui(h);wPrev(WTRY||PPAL());WTRY=null}
+ACT.wtab=d=>openWard(d.p=='1',d.s);
+ACT.wtry=d=>{const L=lookWith(d.s,d.i);wPrev(L)};
+ACT.wwear=d=>{wInit();ME.wear[d.s]=d.i;if(d.s=='body')ME.dye=null;const w=wdGet(d.s,d.i);if(d.s=='body'){ME.outfit=w[1];ME.outfitC=w[4].t}save();try{avDraw()}catch(e){}say2('👗 '+w[1]+' өмслөө');openWard(d.p=='1',d.s)};
+ACT.wbuy=d=>{wInit();const w=wdGet(d.s,d.i);if(!w)return;if(ME.star<w[3])return say2('★'+w[3]+' хэрэгтэй');if(ME.coins<w[2])return say2('Зоос хүрэхгүй байна');ME.coins-=w[2];ME.ward[d.s].push(w[0]);ACT.wwear({s:d.s,i:w[0],p:'1'});hud()};
+/* the tailor's shop (shop 6) now sells the wardrobe; premium fabrics dye the outfit you wear */
+{const _os=openShop;openShop=function(idx,k){if(idx==6){openWard(1,'body');try{ME.fabs=ME.fabs||{};const b=document.createElement('div');b.innerHTML='<p><b>🎨 Тусгай даавуугаар будуулах</b> — өмссөн хувцсаа өнгө өөрчлөх</p>'+FABR.map((f,i)=>{const p=Math.round(f[2]/8);return'<div class="rw"><span><i style="display:inline-block;width:12px;height:12px;background:'+f[0]+';border:1px solid #888"></i> '+f[1]+' <i>★'+f[3]+'</i></span><b>'+(ME.fabs[f[0]]?'✓':'💰'+p)+'</b><button data-a="fabb" data-i="'+i+'">'+(ME.fabs[f[0]]?'Будуулах':'Авах')+'</button></div>'}).join('');mod.insertBefore(b,mod.lastElementChild)}catch(e){}return}return _os.apply(this,arguments)}}
+ACT.fabb=d=>{const f=FABR[+d.i];ME.fabs=ME.fabs||{};const p=Math.round(f[2]/8);if(!ME.fabs[f[0]]){if(ME.star<f[3])return say2('★'+f[3]+' хэрэгтэй');if(ME.coins<p)return say2(p+' зоос хэрэгтэй');ME.coins-=p;ME.fabs[f[0]]=1}wInit();if(!ME.wear.body){ME.wear.body='plain'}ME.dye=f[0];ME.outfitC=f[0];ME.outfit=f[1];hud();save();say2('🎨 '+f[1]+' өнгөөр будуулав');try{avDraw()}catch(e){}openShop(6)};
+/* wardrobe from the backpack */
+{const _oi=openInv;openInv=function(){_oi.apply(this,arguments);try{const b=document.createElement('p');b.innerHTML='<button data-a="ward">👗 Хувцасны шүүгээ</button>';mod.insertBefore(b,mod.lastElementChild)}catch(e){}}}
+ACT.ward=()=>openWard(0,'body');
+/* other players see your clothes */
+{const _ms=mpState;mpState=function(){const st=_ms.apply(this,arguments);try{const L=PPAL();for(const k of['ap','cape','sh'])if(okCol(L[k]))st.lk[k]=L[k];if(L.hat&&/^(cap|hood|wide|beret|bonnet|feather|helm|crown)$/.test(L.hat))st.lk.ht=L.hat}catch(e){}return st}}
+{const _rl=rpLook;rpLook=function(st){const b=_rl.apply(this,arguments);try{const lk=st.lk||{};for(const k of['ap','cape','sh'])if(okCol(lk[k]))b[k]=lk[k];else if(k!='sh')delete b[k];if(lk.ht&&/^(cap|hood|wide|beret|bonnet|feather|helm|crown)$/.test(lk.ht))b.hat=lk.ht}catch(e){}return b}}
 
 </script>
 <script>
