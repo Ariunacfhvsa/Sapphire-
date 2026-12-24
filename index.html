@@ -7825,7 +7825,7 @@ ACT.ward=()=>openWard(0,'body');
 {const _ms=mpState;mpState=function(){const st=_ms.apply(this,arguments);try{const L=PPAL();for(const k of['ap','cape','sh'])if(okCol(L[k]))st.lk[k]=L[k];if(L.hat&&/^(cap|hood|wide|beret|bonnet|feather|helm|crown)$/.test(L.hat))st.lk.ht=L.hat}catch(e){}return st}}
 {const _rl=rpLook;rpLook=function(st){const b=_rl.apply(this,arguments);try{const lk=st.lk||{};for(const k of['ap','cape','sh'])if(okCol(lk[k]))b[k]=lk[k];else if(k!='sh')delete b[k];if(lk.ht&&/^(cap|hood|wide|beret|bonnet|feather|helm|crown)$/.test(lk.ht))b.hat=lk.ht}catch(e){}return b}}
 /* ===== ENGINE 67: performance settings — render scale, minimap and effects throttling ===== */
-const PERF={q:(()=>{try{const v=localStorage.getItem('saffir_q');if(v)return v}catch(e){}return(matchMedia&&matchMedia('(pointer:coarse)').matches)?'fast':'good'})()};
+const PERF={q:(()=>{try{const v=localStorage.getItem('saffir_q');if(v)return v}catch(e){}return(typeof matchMedia=='function'&&matchMedia('(pointer:coarse)').matches)?'fast':'good'})()};
 const RQ=()=>PERF.q=='fast'?2:Q;
 fit=function(){if(!cur)return;const cw=app.clientWidth,ch=app.clientHeight;let z=ch/Math.min(cur.H,typeof camH=='function'?camH(cur):130);if(cw/z>cur.W)z=Math.max(cw/cur.W,1);z=Math.max(z,1);VW=Math.ceil(cw/z);VH=Math.ceil(ch/z);const q=RQ();cvs.width=VW*q;cvs.height=VH*q;lc.width=VW;lc.height=VH;gx.setTransform(q,0,0,q,0,0);gx.imageSmoothingEnabled=q!=Q&&PERF.q=='fast'?true:false};
 /* the minimap does not need 60 redraws a second */
