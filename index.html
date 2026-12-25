@@ -5400,7 +5400,8 @@ let WL=null;function wake(){try{if(navigator.wakeLock&&!document.hidden&&!WL)nav
 try{document.addEventListener('pointerdown',wake,{once:true})}catch(e){}
 
 /* once a save has been imported, the running game must not overwrite it before the reload */
-let SVLOCK=0;{const _sv=save;save=function(){if(SVLOCK)return;return _sv.apply(this,arguments)}}
+/* nothing is written before a character is actually being played: the start screen must never overwrite a saved one */
+let SVLOCK=0;{const _sv=save;save=function(){if(SVLOCK||!started)return;return _sv.apply(this,arguments)}}
 /* ===== ENGINE 49: running from danger, townsfolk you can befriend, road travellers, finding people ===== */
 (function(){try{const st=document.createElement('style');st.textContent='.sgrid{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}#mod .sgrid button{flex:1 1 30%;min-width:92px;margin:0}#mod .sgrid button[disabled]{opacity:.5}.sbub{background:rgba(255,248,224,.95);border-left:3px solid #c8a040;padding:6px 9px;margin:6px 0;border-radius:4px;color:#3a2a10;font:15px/1.45 Georgia,serif}.sbub i{font-size:13px}.sbar{display:inline-block;width:100px;height:8px;background:#d8ccb0;border-radius:4px;vertical-align:middle;overflow:hidden;margin:0 6px}.sbar i{display:block;height:100%;background:linear-gradient(90deg,#e0708a,#e8c46a)}.sdl{font-weight:700;white-space:nowrap}.sdl.p{color:#2a8a4a}.sdl.m{color:#c03a3a}.stl{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}#mod .stl button{margin:0;font:600 12px system-ui,sans-serif;padding:7px 9px}';(document.head||document.body).appendChild(st)}catch(e){}})();
 const h32=s=>{let h=2166136261;s=String(s);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
