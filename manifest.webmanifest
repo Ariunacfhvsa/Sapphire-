@@ -1,7 +1,7 @@
 {
  "name": "Саффир",
  "short_name": "Саффир",
- "description": "Саффирын хатан хаант улсын pixel RPG",
+ "description": "Хатан хаан Либертиагийн эзэнт гүрнээр аялж, ажиллаж, найзуудтайгаа тоглох зурагт RPG. Интернэтгүй ч ажиллана.",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",
@@ -9,9 +9,9 @@
   "fullscreen",
   "standalone"
  ],
- "orientation": "landscape",
- "background_color": "#050b17",
- "theme_color": "#050b17",
+ "orientation": "any",
+ "background_color": "#070b26",
+ "theme_color": "#111a4e",
  "lang": "mn",
  "id": "./",
  "categories": [
@@ -36,6 +36,50 @@
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Үргэлжлүүлэх",
+   "short_name": "Үргэлжлүүлэх",
+   "url": "./?go=1",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "shot-1.jpg",
+   "sizes": "1280x592",
+   "type": "image/jpeg",
+   "form_factor": "wide",
+   "label": "Селестин хот"
+  },
+  {
+   "src": "shot-2.jpg",
+   "sizes": "1280x592",
+   "type": "image/jpeg",
+   "form_factor": "wide",
+   "label": "Ресторанд хамт суух"
+  },
+  {
+   "src": "shot-3.jpg",
+   "sizes": "591x1280",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "Эхлэх дэлгэц"
+  },
+  {
+   "src": "shot-4.jpg",
+   "sizes": "591x1280",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "Тоглох зүйлс"
   }
  ]
 }
