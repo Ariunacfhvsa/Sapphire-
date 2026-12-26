@@ -1,4 +1,4 @@
-const C='saffir-v68',F=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','favicon-64.png'];
+const C='saffir-v69',F=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','favicon-64.png'];
 /* a new version downloads quietly and waits; the game shows a button and says when to switch */
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>caches.keys()).then(k=>{/* versions before 61 cannot ask, so step in for them */if(k.some(x=>/^saffir-v([0-5]?\d|60)$/.test(x)))return self.skipWaiting()}))});
 self.addEventListener('message',e=>{if(e.data=='skip')self.skipWaiting()});
