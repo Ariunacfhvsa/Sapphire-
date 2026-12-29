@@ -2774,10 +2774,12 @@ let bT=20;
 function banditTick(sc,dt){if(!sc.world)return;const night=clock>=21||clock<5;sc.npcs=sc.npcs.filter(n=>!n.bandit||n.alive);
  if(night){bT-=dt;if(bT<=0&&!sc.npcs.some(n=>n.bandit)){bT=45+Math.random()*40;if(Math.random()<.6){const a=Math.random()*6.28,x=P.x+Math.cos(a)*150,y=P.y+Math.sin(a)*90;if(!wBlk(x,y))sc.npcs.push({x,y,tx:x,ty:y,w:0,f:0,nm:'Хар Улаан',role:'Дээрэмчин',lines:['…'],li:0,p:mkLook('Дээрэмчин',0),fix:1,bandit:1,alive:1})}}}
  for(const n of sc.npcs){if(!n.bandit)continue;if(!night){n.alive=0;continue}const d=Math.hypot(P.x-n.x,P.y-n.y);if(d>400){n.alive=0;continue}if(d<16&&!modalOn&&!n.met){n.met=1;banditMeet(n);continue}if(d>=16&&!n.met){const v=34*dt;n.x+=(P.x-n.x)/d*v;n.y+=(P.y-n.y)/d*v;n.dir=Math.abs(P.x-n.x)>Math.abs(P.y-n.y)?(P.x>n.x?3:2):(P.y>n.y?0:1);n.mv=1;n.f=((n.f||0)+dt*8)%4}}}
-let BAN=null;function banditMeet(n){BAN=n;n.met=1;const take=Math.max(10,Math.round(ME.coins*.15));ui('<h2>⚔ Дээрэмчин!</h2><p>«Зоосоо өг, тэгвэл амьд үлдээнэ!»</p><div class="rw"><span>💰 '+take+' зоос өгөх</span><button data-a="bpay">Өгөх</button></div><div class="rw"><span>⚔ Тулалдах <i>ялах магадлал ~'+Math.round(bWin()*100)+'%</i></span><button data-a="bfight">Тулах</button></div><div class="rw"><span>🏃 Зугтах <i>~55%</i></span><button data-a="brun">Гүйх</button></div>')}
+/* a robber takes 15%, never more than 500 */
+const banTake=()=>Math.min(500,Math.max(10,Math.round(ME.coins*.15)));
+let BAN=null;function banditMeet(n){BAN=n;n.met=1;const take=banTake();ui('<h2>⚔ Дээрэмчин!</h2><p>«Зоосоо өг, тэгвэл амьд үлдээнэ!»</p><div class="rw"><span>💰 '+take+' зоос өгөх</span><button data-a="bpay">Өгөх</button></div><div class="rw"><span>⚔ Тулалдах <i>ялах магадлал ~'+Math.round(bWin()*100)+'%</i></span><button data-a="bfight">Тулах</button></div><div class="rw"><span>🏃 Зугтах <i>~55%</i></span><button data-a="brun">Гүйх</button></div>')}
 const bWin=()=>Math.min(.85,.45+rankI()*.05+(ME.star>40?.05:0));
 const bEnd=()=>{if(BAN){BAN.alive=0;BAN=null}hud();save()};
-ACT.bpay=()=>{const t=Math.max(10,Math.round(ME.coins*.15));ME.coins=Math.max(0,ME.coins-t);closeUI();say2('Дээрэмчин зоосыг аваад харанхуйд алга болов.');bEnd()};
+ACT.bpay=()=>{const t=banTake();ME.coins=Math.max(0,ME.coins-t);closeUI();say2('Дээрэмчин зоосыг аваад харанхуйд алга болов.');bEnd()};
 ACT.bfight=()=>{closeUI();if(Math.random()<bWin()){const g=30+(Math.random()*60|0);ME.coins+=g;ME.star+=1.5;say2('⚔ Ялалт! Дээрэмчин зугтлаа. 💰+'+g+' ★+1.5')}else{if(ME.inj==null)ME.inj=ME.day;say2('🩹 Шархадлаа! 3 хоногт эмнэлэгт очоорой.')}bEnd()};
 ACT.brun=()=>{closeUI();if(Math.random()<.55){say2('🏃 Амжилттай зугтлаа!');P.x+=Math.sign(P.x-BAN.x||1)*0;bEnd()}else{ACT.bfight()}};
 /* ---------- living cities: people go home at night ---------- */
@@ -5482,7 +5484,7 @@ addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase();if(k=='shift'||
 /* bandits: honest odds, a horse always gets you away, and you can talk your way out */
 const runCh=()=>ME.riding&&cur&&!cur.in?1:.6;
 const talkCh=()=>Math.min(.85,.25+Math.min(ME.star||0,90)/180+(ME.crr&&ME.crr.id=='shshy'?.2:0)+((ME.escapes||0)>4?.05:0));
-banditMeet=function(n){BAN=n;n.met=1;const take=Math.max(10,Math.round(ME.coins*.15));ui('<h2>⚔ Дээрэмчин!</h2><p>«Зоосоо өг, тэгвэл амьд үлдээнэ!»</p><div class="rw"><span>💰 '+take+' зоос өгөх</span><button data-a="bpay">Өгөх</button></div><div class="rw"><span>⚔ Тулалдах <i>ялах магадлал ~'+Math.round(bWin()*100)+'%</i></span><button data-a="bfight">Тулах</button></div><div class="rw"><span>🏃 Зугтах <i>'+(runCh()>=1?'морьтой — заавал мултарна':'~60% · бүтэлгүйтвэл 🏃 товчоор холдож болно, дээрэмчин чамаас удаан')+'</i></span><button data-a="brun">Гүйх</button></div><div class="rw"><span>💬 Үгээр ойлголцох <i>~'+Math.round(talkCh()*100)+'% · нэр хүнд ★ өндөр байх тусам амар</i></span><button data-a="btalk">Ярих</button></div>')};
+banditMeet=function(n){BAN=n;n.met=1;const take=banTake();ui('<h2>⚔ Дээрэмчин!</h2><p>«Зоосоо өг, тэгвэл амьд үлдээнэ!»</p><div class="rw"><span>💰 '+take+' зоос өгөх</span><button data-a="bpay">Өгөх</button></div><div class="rw"><span>⚔ Тулалдах <i>ялах магадлал ~'+Math.round(bWin()*100)+'%</i></span><button data-a="bfight">Тулах</button></div><div class="rw"><span>🏃 Зугтах <i>'+(runCh()>=1?'морьтой — заавал мултарна':'~60% · бүтэлгүйтвэл 🏃 товчоор холдож болно, дээрэмчин чамаас удаан')+'</i></span><button data-a="brun">Гүйх</button></div><div class="rw"><span>💬 Үгээр ойлголцох <i>~'+Math.round(talkCh()*100)+'% · нэр хүнд ★ өндөр байх тусам амар</i></span><button data-a="btalk">Ярих</button></div>')};
 ACT.brun=()=>{closeUI();if(Math.random()<runCh()){say2('🏃 Амжилттай зугтлаа!');if(BAN)BAN.alive=0;BAN=null}else{say2('Зугтаж чадсангүй! 🏃 товчоор зайгаа аваарай — дээрэмчин чамаас удаан.');ACT.bfight()}};
 ACT.btalk=()=>{const n=BAN;if(!n)return closeUI();if(Math.random()<talkCh()){n.alive=0;BAN=null;ME.star+=.2;hud();save();ui('<h2>💬 Ойлголцлоо</h2><p>«'+pk49(['...За, чи сайн ярьдаг хүн юм. Яв, яв.','Хатан хааны хүн гэж үү? За яахав, энэ удаад өнгөрөөе.','Чамайг таньж байна. Манай тосгонд тусалж байсан биз дээ. Яв даа.'])+'»</p><p>Дээрэмчин харанхуйд алга болов. ★+0.2</p><button data-a="close">Хаах</button>')}else{closeUI();say2('«Үг хэрэггүй!» — дээрэмчин дайрлаа!');ACT.bfight()}};
 
@@ -7788,7 +7790,7 @@ function caughtBy(){const h=ME.heat||0,host=ME.hostage,capital=host||h>=80||(h>=
  if(capital){ui('<h2>⚖ Шүүх хурал</h2><p>Шүүгч алх цохив: «Шүүгдэгч '+esc(ME.name||'')+' '+(host?'хүн барьцаалж золиос нэхсэн':h>=80?'Хатан хааны ордонд халдсан':'дахин дахин хулгай хийсэн')+' хүнд хэрэгт буруутай.»</p><p>Хууль ёсоор <b>цаазаар авах ял</b> оноолоо.</p>'+(conf.length?'<p>Хураагдсан: '+conf.map(esc).join(', ')+'</p>':'')+'<p><button data-a="mercy">🙏 Хатан хаанаас өршөөл гуйх</button></p>');ME.heat=0;save();return}
  const days=2+Math.round(h/12)+(ME.conv||0)*2,fine=Math.min(ME.coins,Math.round(h*6));ME.coins-=fine;ME.conv=(ME.conv||0)+1;ME.heat=0;
  arrest('Хулгайн хэрэг');try{ME.jail.left=days}catch(e){}
- setTimeout(()=>ui('<h2>⚖ Шүүх хурал</h2><p>Хулгайн хэргээр <b>'+days+' хоног</b> хорих ял, 💰 '+fine+' торгууль.</p>'+(conf.length?'<p>Хураагдсан: '+conf.map(esc).join(', ')+'</p>':'')+'<p>Шорон цэвэрлэж ялаа эдэлнэ.</p><button data-a="close">Ойлголоо</button>'),400)}
+ setTimeout(()=>ui('<h2>⚖ Шүүх хурал</h2><p>Хулгайн хэргээр <b>'+days+' хоног</b> хорих ял, 💰 '+fine+' торгууль.</p>'+(conf.length?'<p>Хураагдсан: '+conf.map(esc).join(', ')+'</p>':'')+'<p>Шорон цэвэрлэж ялаа эдэлнэ.</p>'+jbBtn()+'<button data-a="close">Ойлголоо</button>'),400)}
 ACT.mercy=()=>{const ch=Math.min(.7,.2+(ME.nrank||0)*.08+Math.min(.2,(ME.star||0)/400));if(Math.random()<ch){ME.conv=(ME.conv||0)+1;ui('<h2>👑 Өршөөл</h2><p>Хатан хаан Либертиа захидлыг уншаад: «Амийг нь хэлтрүүл. Гэхдээ хуулийн өмнө хариуцлагаа хүлээг.»</p><p>Цаазын ял <b>10 хоног</b> хорих ялаар солигдлоо.</p><button data-a="mercy2">Ойлголоо</button>')}
  else ui('<h2>⛓ Цаазын өдөр</h2><p>Өршөөлийн хүсэлтийг хүлээж авсангүй. Үүр цайхад чамайг Селестины талбай руу авч явлаа…</p><button data-a="execd">…</button>')};
 const jailFor=(why,d)=>{arrest(why);if(!ME.jail)return;ME.jail.left=d;try{const b=mod.querySelector('p b');if(b&&/хоног/.test(b.textContent))b.textContent=d+' хоног'}catch(e){}save()};ACT.mercy2=()=>jailFor('Хүнд гэмт хэрэг (өршөөгдсөн)',10);
@@ -11305,7 +11307,7 @@ try{if(typeof document!='undefined'&&document.addEventListener&&typeof window!='
  {const _a=acDo;acDo=function(k){const r=_a.apply(this,arguments);if(k=='eat')sfx('eat');else if(k=='drink'||k=='cheers')sfx('glass');return r}}{const _a=sit98;sit98=function(){sfx('sit');buzz(8);return _a.apply(this,arguments)}}
  {const _p=playerAttack;playerAttack=function(){const cd=ATKCD;const r=_p.apply(this,arguments);if(cd<=0&&ATKCD>0){sfx('hit');buzz(15)}return r}}}}catch(e){}
 /* ===== ENGINE 101: the app itself — a painted title, three characters to keep, a calm way to make one, settings, updates you are told about ===== */
-const APPV='92',APPD='2026.12.29';
+const APPV='93',APPD='2026.12.29';
 const APPUI=typeof window!='undefined'&&typeof document!='undefined'&&!!document.body&&typeof document.createElement('canvas').getContext=='function'&&!!document.querySelector&&!!document.querySelector('#start .card');
 const lsS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
 /* ---------- three characters ---------- */
@@ -17090,6 +17092,22 @@ let WNH=0;setInterval(()=>{if(!started||ME.dead)return;try{if(WKE)wnWake();wndTi
 /* yesterday's paper about Ivan goes too */
 {const _s=startGame;startGame=function(){const dd=ME.dead;if(dd){const i=ME.inj!=null,q=ME.pois!=null;ME.dead=0;ME.inj=null;ME.pois=null;const r=_s.apply(this,arguments);ME.jail=null;wnHosp(i,q);return r}try{if(v2Id()&&ME.np&&ME.np.L){const N=(ME.name||'').toUpperCase(),B=ME.np.L.filter(I=>[I.l].concat(I.s||[]).some(x=>x&&(x.h+' '+x.b).toUpperCase().includes(N)));if(B.length){ME.np.L=ME.np.L.filter(I=>!B.includes(I));ME.np.sn=null}}}catch(e){}return _s.apply(this,arguments)}}
 try{GUIDE.push(['🩹 Бэртэл, хордлого','Тулаанд ухаан алдах, ажил дээр осолдох үед бэртэнэ. Хэт их уувал хорддог.<br><br>• Бэртвэл <b>3 хоногийн</b>, хордвол <b>2 хоногийн</b> дотор эмчид үзүүлэх ёстой. Хугацаа нь дэлгэцийн зүүн дээр улаанаар харагдана.<br>• Эмнэлэг таван хотод бүгдэд нь бий. Бэртэл 💰300, хордлого 💰25. Мөнгө хүрэхгүй байсан ч эмчилнэ.<br>• Эдгэртлээ ❤ амь өдөр бүр багасна.<br>• Хугацаанд нь амжихгүй бол ухаан алдаад эмнэлэгт сэрнэ. Дүр, мөнгө, эд юм чинь хэвээр, зөвхөн эмчилгээний төлбөр гарна.<br>• Тулааны үед ❤ багасвал холдоод жаахан хүлээ, өөрөө нэмэгдэнэ.'])}catch(e){}
+/* v93: the prison guard can be bought for 10,000 */
+const JBR=10000,jbN=n=>Math.round(n).toLocaleString('en-US'),jbBtn=()=>'<button data-a="jbribe">🤫 Харуултай тохирох</button> ';
+function jbTalk(){if(!ME.jail)return closeUI();const ok=ME.coins>=JBR;
+ ui('<h2>🤫 Kael, шорон хамгаалагч</h2><div class="sbub">'+(ok?'«Арван мянган зоос өгвөл хаалгаа түгжихээ мартаж болох л юм.»':'«Арван мянган зоостой болоод ирээрэй. Түүнээс доош бол ярих юм алга.»')+'</div><p>Үлдсэн ял: <b>'+ME.jail.left+' хоног</b> · Чамд 💰 '+jbN(ME.coins)+' байна.</p><p><button data-a="jbpay" class="pri"'+(ok?'':' disabled')+'>💰 '+jbN(JBR)+' өгөөд гарах</button> <button data-a="close">Үгүй, ялаа эдэлнэ</button></p>')}
+ACT.jbribe=jbTalk;let JBB=0;
+ACT.jbpay=()=>{if(!ME.jail)return closeUI();if(ME.coins<JBR)return jbTalk();if(cur.k!='jail'){if(!JBB){JBB=1;setTimeout(()=>{JBB=0;ACT.jbpay()},400)}return}
+ ME.coins-=JBR;ME.jail=null;ME.due=ME.debt?ME.day+3:null;delete SCN.jail;hud();save();closeUI();try{sfx('ok')}catch(e){}
+ goTo('celestin',()=>mkCity('celestin'),null,()=>{ui('<h2>🔓 Шоронгоос гарлаа</h2><p style="line-height:1.6">Kael мөнгийг тоолоод хаалгыг онгойлгож өглөө.<br>«Хурдан яв. Би чамайг хараагүй.»</p><p>💰 -'+jbN(JBR)+(ME.debt?'<br>🏦 Зээлээ 3 хоногийн дотор төлөөрэй. Төлөхгүй бол дахин баривчилна.':'')+'</p><button data-a="close" class="pri">За</button>');hud();save()})};
+{const _na=npcAct;npcAct=function(n){if(n&&ME.jail&&cur.k=='jail'&&/хамгаалагч/.test(n.role||''))return jbTalk();return _na.apply(this,arguments)}}
+/* the windows about prison say that there is a way */
+const jbAdd=()=>{try{if(!ME.jail||!mod.querySelector||mod.querySelector('[data-a=jbribe]'))return;const b=[...mod.querySelectorAll('button')].filter(b=>b.dataset.a=='close').pop();if(b)b.insertAdjacentHTML('beforebegin',jbBtn())}catch(e){}};
+{const _a=arrest;arrest=function(){const r=_a.apply(this,arguments);jbAdd();return r}}
+{const _j=jailDay;jailDay=function(){const r=_j.apply(this,arguments);jbAdd();return r}}
+try{const g=GUIDE.find(g=>/шорон/i.test(g[1]))||GUIDE[GUIDE.length-1];g[1]+='<br>• ⛓ Шоронд орвол шалыг нь цэвэрлэж ялаа эдэлнэ. Эсвэл харуулд 💰10,000 өгөөд шууд гарч болно.'}catch(e){}
+/* name tags of the last place stayed on screen behind a window */
+{let k0='';const _sh=sceneHooks;sceneHooks=function(sc){const r=_sh.apply(this,arguments);if(sc&&sc.k!==k0){k0=sc.k;try{if(modalOn)NL.forEach(d=>d.style.display='none')}catch(e){}}return r}}
 
 </script>
 <script>
