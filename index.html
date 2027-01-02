@@ -19326,7 +19326,7 @@ const KD={g:[3.1,.075,36],x:[2.5,.07,30],h:[6.4,.15,24],l:[2.2,.06,40],b:[34,.13
 for(const k in GG){const G=GG[k];for(const q of'gxhl')FOEK['s'+k+q]={hp:50,dmg:[4,7],sp:KD[q][2],hum:1,nm:G.kn[SUF[q]],loot:[0,0]};FOEK['s'+k+'b']={hp:300,dmg:[8,12],sp:KD.b[2],hum:1,nm:G.bn+' · '+G.role,loot:[0,0],boss:1}}
 const inR=(g,x,y)=>{for(const r of g.rooms)if(GI.inP(r.P,x,y))return r;return null};
 const pas=(g,a,b)=>{for(const p of g.pass)if(p.U&&p.L&&((p.U===a&&p.L===b)||(p.U===b&&p.L===a)))return p;for(const p of g.pass)if(!p.v){const A=inR(g,p.x0-5,p.y),B=inR(g,p.x1+5,p.y);if((A===a&&B===b)||(A===b&&B===a))return p}return null};
-const foe=(sc,q,x,y,o)=>{const R=sc.raid,k=R.g,f=addFoe(sc,'s'+k+q,x,y),G=GG[k],lv=1+(R.lv-1)*.16;f.q=q;f.max=f.hp=Math.round(KD[q][0]*pow()*hpK()*lv);f.hx=x;f.hy=y;f.s='';f.t=Math.random();f.cd=1+Math.random();f.rm=inR(sc.gi,x,y);const c=G.gl;f.n.nm=q=='b'?G.bn:'';f.n.role=q=='b'?G.role:G.kn[SUF[q]];f.n.fix=1;f.n.shy=1;
+const foe=(sc,q,x,y,o)=>{const R=sc.raid,k=R.g,f=addFoe(sc,'s'+k+q,x,y),G=GG[k],lv=1+(R.lv-1)*.16;f.q=q;f.max=f.hp=Math.round(KD[q][0]*pow()*hpK()*lv*(q=='b'?1+.25*(sq().length-1):1));f.hx=x;f.hy=y;f.s='';f.t=Math.random();f.cd=1+Math.random();f.rm=inR(sc.gi,x,y);const c=G.gl;f.n.nm=q=='b'?G.bn:'';f.n.role=q=='b'?G.role:G.kn[SUF[q]];f.n.fix=1;f.n.shy=1;
  f.n.p=q=='b'?Object.assign({},G.bl,G.big?{mini:G.big}:{}):lk(k+q+sc.foes.length,{t:q=='h'?sh(c[0],-.2):c[0],b:c[1],v:c[2],hat:q=='h'?'helm':q=='l'?'cap':'hood',hc:q=='h'?'#7a8090':c[3],hs:0,brd:q=='h'?1:0,belt:'#2a1c14'});if(q=='h')f.n.p.mini=1.14;f.msk=G.msk&&q!='h'?1:0;Object.assign(f,o||{});return f};
 /* ================= the raid itself ================= */
 const TL={};/* telegraphs live on the scene: sc.raid.z */
